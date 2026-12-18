@@ -13,12 +13,17 @@
    The address stays the same.
 
    Each sign-up becomes one row: date, first name, email, type, where they came from, page, welcome email sent.
-   Someone who signs up twice gets one row and one email. Emails are sent from the Google account that
-   owns this script, and Google limits how many it will send in a day. */
+   Someone who signs up twice gets one row and one email. Google limits how many emails it will send in a day.
+
+   THE "FROM" ADDRESS
+   Emails go out from the address in fromAddress below. That only works if the Google account that owns
+   this script can already send as that address: in Gmail, Settings > Accounts > "Send mail as" must list it.
+   If it is not listed there, the email still goes, from the account's own address, and the sheet says so. */
 
 var SETTINGS = {
   fromName: 'The Wonder List',
-  replyTo: 'wonderlist@thewonder.group',
+  fromAddress: 'members@thewonderlist.com',
+  replyTo: 'members@thewonderlist.com',
   siteUrl: 'https://thewonderlist.com',
   instagram: 'https://www.instagram.com/the.wonder.list/',
   sheetName: 'Sign-ups',
@@ -72,7 +77,7 @@ function doPost(e) {
 
     var sent = 'Not sent';
     try {
-      if (MailApp.getRemainingDailyQuota() > 0) { sendWelcome(email, name, type); sent = 'Sent'; }
+      if (MailApp.getRemainingDailyQuota() > 0) sent = sendWelcome(email, name, type);
       else sent = 'Not sent: daily limit reached';
     } catch (err) {
       sent = 'Not sent: ' + String(err).slice(0, 80);
@@ -101,12 +106,18 @@ function sendWelcome(email, name, type) {
     '</div></div>' +
     '<p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#7a7268;text-align:center;">' + esc(SETTINGS.footer) + '</p>' +
     '</div>';
-  MailApp.sendEmail({ to: email, subject: c.subject, body: text, htmlBody: html, name: SETTINGS.fromName, replyTo: SETTINGS.replyTo });
+  var options = { htmlBody: html, name: SETTINGS.fromName, replyTo: SETTINGS.replyTo };
+  // Send as the chosen address when this account is allowed to; otherwise from the account's own address.
+  var allowed = GmailApp.getAliases().map(function (a) { return a.toLowerCase(); });
+  var useAlias = allowed.indexOf(SETTINGS.fromAddress.toLowerCase()) !== -1;
+  if (useAlias) options.from = SETTINGS.fromAddress;
+  GmailApp.sendEmail(email, c.subject, text, options);
+  return useAlias ? 'Sent' : 'Sent from the account address (' + SETTINGS.fromAddress + ' is not set up to send as)';
 }
 
 // Run this once from the editor: it sends the founding member email to you, so you can see it.
 function sendTestEmail() {
-  sendWelcome(Session.getActiveUser().getEmail(), 'Charles', 'founding');
+  Logger.log(sendWelcome(Session.getActiveUser().getEmail(), 'Charles', 'founding'));
 }
 
 function clean(value) { return String(value || '').replace(/[\r\n<>]/g, ' ').trim(); }
