@@ -173,7 +173,7 @@
     ],
     "points": [
       {
-        "text": "New openings and the places worth booking"
+        "text": "New lists like these, straight to your inbox"
       },
       {
         "text": "Discounts and perks at restaurants, bars and hotels"
@@ -214,7 +214,8 @@
     "listEnd": {
       "title": "Get the next list first.",
       "text": "Sign up and every new list lands in your inbox, with discounts and perks."
-    }
+    },
+    "deckLabel": "The latest lists"
   },
   "showSamples": true
 }

@@ -627,6 +627,24 @@
     }
     var trio = '<div class="jn-trio" data-trio>' + shot('jn-shot-l', f.shots.left) + shot('jn-shot-m', f.shots.main) + shot('jn-shot-r', f.shots.right) + '</div>';
 
+    // Once there are lists from Instagram, they are the picture beside the sign-up: a deck of the latest
+    // covers that turns over by itself. Any card opens its list. Without lists, the three pictures above stand in.
+    var deckLists = [];
+    shownPosts(ctx, data).forEach(function (po, i) { if ((po.slides || []).length > 1 && deckLists.length < 5) deckLists.push({ po: po, i: i }); });
+    var visual = trio;
+    if (deckLists.length >= 2) {
+      var firstText = postText(deckLists[0].po);
+      visual = '<div class="jn-deck" data-deck><div class="jn-deck-cards">' + deckLists.map(function (d, k) {
+        var t = postText(d.po), n = deckLists.length;
+        var pos = k === 0 ? 0 : k === 1 ? 1 : k === n - 1 ? 2 : 9;
+        return '<a class="jn-deck-card" href="' + esc(d.po.permalink) + '" data-list="' + d.i + '" data-pos="' + pos + '" data-title="' + esc(t.head) + '" data-count="' + d.po.slides.length + '">' +
+          '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '"></a>';
+      }).join('') + '</div>' +
+        '<p class="jn-deck-cap"><span class="jn-deck-kicker">' + esc(f.deckLabel) + '</span>' +
+        '<strong data-deck-title>' + esc(firstText.head) + '</strong>' +
+        '<a class="jn-deck-link" href="' + esc(deckLists[0].po.permalink) + '" data-list="' + deckLists[0].i + '" data-deck-link>See the list<span class="sr">: </span><span class="jn-deck-count" data-deck-count>' + deckLists[0].po.slides.length + ' slides</span></a></p></div>';
+    }
+
     var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
       '<fieldset class="jn-seg"><legend class="sr">What would you like?</legend>' + choice('founding', true) + choice('news', false) + '</fieldset>' +
       '<div class="jn-fields">' +
@@ -652,7 +670,7 @@
     var hero = '<section class="jn-hero">' +
       '<div class="jn-ambient" aria-hidden="true"><img src="' + ctx.img(f.image) + '" alt=""></div>' +
       '<div class="wrap jn-hero-in">' +
-      trio +
+      visual +
       '<div class="jn-pitch"><p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' + headline + points + form + '</div>' +
       '</div></section>';
 
@@ -839,6 +857,7 @@
 
   var SAVED_FALLBACK = [];
   var MENU_BOUND = false, CLOSE_MENU = function () {};
+  var WL_DECK = 0;
 
   function mount(rootEl, data, ctx) {
     var each = function (sel, fn, scope) { Array.prototype.forEach.call((scope || rootEl).querySelectorAll(sel), fn); };
@@ -1124,6 +1143,46 @@
           each('[data-founding-only]', function (li) { li.classList.toggle('is-off', radio.value === 'news'); });
         });
       }, fullForm);
+
+      // The deck of lists turns to the next cover every few seconds, and waits while someone is on it.
+      var deck = rootEl.querySelector('[data-deck]');
+      if (WL_DECK) { window.clearInterval(WL_DECK); WL_DECK = 0; }
+      if (deck) {
+        var cards = [].slice.call(deck.querySelectorAll('.jn-deck-card')), front = 0, held = false;
+        var capTitle = deck.querySelector('[data-deck-title]'), capLink = deck.querySelector('[data-deck-link]'), capCount = deck.querySelector('[data-deck-count]');
+        var lay = function () {
+          var n = cards.length;
+          cards.forEach(function (card, k) {
+            var rel = (k - front + n) % n;
+            card.setAttribute('data-pos', rel === 0 ? 0 : rel === 1 ? 1 : rel === n - 1 ? 2 : 9);
+            card.tabIndex = rel === 0 ? 0 : -1;
+          });
+          var top = cards[front];
+          capTitle.textContent = top.getAttribute('data-title');
+          capCount.textContent = top.getAttribute('data-count') + ' slides';
+          capLink.setAttribute('data-list', top.getAttribute('data-list'));
+          capLink.href = top.href;
+        };
+        // A card at the back comes to the front when it is picked; the one in front opens its list.
+        cards.forEach(function (card, k) {
+          card.addEventListener('click', function (e) {
+            if (k !== front) { e.preventDefault(); e.stopImmediatePropagation(); front = k; lay(); }
+          }, true);
+        });
+        deck.addEventListener('pointerenter', function () { held = true; });
+        deck.addEventListener('pointerleave', function () { held = false; });
+        deck.addEventListener('focusin', function () { held = true; });
+        deck.addEventListener('focusout', function () { held = false; });
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!still && cards.length > 1) {
+          WL_DECK = window.setInterval(function () {
+            if (!document.body.contains(deck)) { window.clearInterval(WL_DECK); WL_DECK = 0; return; }
+            var v = rootEl.querySelector('[data-viewer]');
+            if (held || document.hidden || (v && v.open)) return;
+            front = (front + 1) % cards.length; lay();
+          }, 4200);
+        }
+      }
 
       // The pictures shift a little against each other as the pointer moves across them.
       var trio = rootEl.querySelector('[data-trio]');
