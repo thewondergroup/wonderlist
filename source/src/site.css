@@ -1280,3 +1280,47 @@ section > .wrap > .occasion-row:first-child { border-top: 1px solid var(--line);
   .jn-club-lines.jn-app-rows li { padding: 22px 0 24px; font-size: 17px; }
   .jn-app-rows strong { font-size: clamp(32px, 9vw, 42px); }
 }
+
+/* ---------- Sign-up page: what you get, said plainly ----------
+   No sheen across the covers. No box round the offer: two short ticked lists side by side, one for everyone
+   and one for the first 500 founding members. The line above the headline counts the founding places left.
+   A third field for a mobile number; the postcode is asked for after signing up. */
+.jn-deck-card[data-pos="0"]::after { content: none; animation: none; }
+.jn-lede.jn-points { margin: 18px 0 0; }
+.jn-gets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin: 22px 0 26px; animation: jn-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.38s both; }
+.jn-pitch.is-done > .jn-gets { display: none; }
+.jn-gets-h { margin-bottom: 9px; font-family: var(--display); font-style: italic; font-weight: 500; font-size: 20px; line-height: 1.2; color: var(--gold); }
+.jn-gets ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.jn-gets li { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.35; color: rgba(245,241,234,0.94); }
+.jn-gets svg { flex: none; width: 17px; height: 17px; margin-top: 3px; color: var(--gold); }
+.jn-gets svg path { stroke-width: 1.5; }
+.jn-gets-col.is-gone ul { opacity: 0.38; }
+.jn-gets-col.is-gone .jn-gets-h { color: var(--muted); }
+.jn-fields { grid-template-columns: 0.8fr 1.25fr 1fr; gap: 22px; }
+.jn-small { line-height: 1.5; }
+/* The postcode, on the thank-you */
+.jn-area { margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(172,150,126,0.3); }
+.jn-area-text { font-size: 17px; line-height: 1.5; color: rgba(245,241,234,0.86); }
+.jn-area-text strong { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 21px; color: var(--text); }
+.jn-area-row { display: grid; grid-template-columns: minmax(0, 11em) auto; gap: 16px; align-items: end; justify-content: start; margin-top: 8px; }
+.jn-area .btn { min-height: 50px; }
+.jn-area .form-msg { min-height: 0; margin-top: 12px; color: #f0d9bd; }
+.jn-area .form-msg:empty { display: none; }
+.jn-area.is-saved .jn-area-row { display: none; }
+.jn-done .jn-done-actions { margin-top: 24px; }
+@media (max-width: 1180px) {
+  .jn-fields { grid-template-columns: 0.75fr 1.2fr 1fr; gap: 16px; }
+  .jn-field input { font-size: 16px; }
+}
+@media (max-width: 900px) {
+  .jn-pitch > .jn-lede.jn-points { order: 4; margin: 6px 0 0; }
+  .jn-pitch > .jn-gets { order: 4; margin: 20px 0 22px; }
+  .jn-gets-h { font-size: 19px; }
+  .jn-gets li { font-size: 16.5px; }
+  .jn-fields { grid-template-columns: 1fr; gap: 6px; }
+  .jn-field input { font-size: 18px; }
+  .jn-area-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .jn-gets { grid-template-columns: 1fr; row-gap: 18px; }
+}

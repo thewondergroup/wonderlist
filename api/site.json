@@ -139,11 +139,11 @@
     "faq": [
       {
         "q": "What will you send me?",
-        "a": "Restaurant news, new openings, hidden gems, discounts and perks from The Wonder List, by email. You can unsubscribe from any email."
+        "a": "All the restaurant news: new openings, hidden gems, discounts and perks from The Wonder List, by email. If you add your mobile, the occasional text. You can unsubscribe at any time."
       },
       {
         "q": "What does a founding member get?",
-        "a": "The first 500 founding members are invited into the new Wonder List app before it opens to everyone, get the Gold Card free to start, and could win prizes just for being early. We will confirm the details by email before launch."
+        "a": "Everything on the list, plus three things for the first 500: first access to the new Wonder List app, the Gold Card free to start, and the chance to win prizes. We will confirm the details by email before launch."
       },
       {
         "q": "What is the Gold Card?",
@@ -155,10 +155,10 @@
       },
       {
         "q": "What is The Wonder List?",
-        "a": "A guide and booking app for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. Gold Card members get special access, perks and discounts. The rest we are saving for launch."
+        "a": "A platform for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. It starts with the email and the app follows. Gold Card members get special access, perks and discounts. The rest we are saving for launch."
       }
     ],
-    "eyebrow": "The Wonder List app is launching",
+    "eyebrow": "Founding membership is open to the first 500",
     "strip": [
       "scallop.jpg",
       "terrace-arches.jpg",
@@ -170,7 +170,7 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "The Wonder List is a new app for finding and booking the best places to eat, drink and stay. Sign up for restaurant news, hidden gems and perks. The first 500 founding members are first in, with the Gold Card free to start and the chance to win prizes.",
+    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Sign up free for all the restaurant news, hidden gems and perks. The first 500 founding members also get first access to the app, the Gold Card free to start and the chance to win prizes.",
     "headline": [
       "Restaurant news.",
       "Hidden gems. Perks.",
@@ -223,20 +223,23 @@
     "freeLine": "Free to join. No card details, no charges.",
     "offer": {
       "limit": 500,
-      "label": "The first 500 founding members",
-      "left": "{n} places left",
-      "text": "First into the app, the Gold Card free to start, and the chance to win prizes just for being early.",
-      "full": "All 500 founding places have gone. You can still join the list for restaurant news, hidden gems and perks."
+      "left": "{n} of 500 founding places left",
+      "full": "All 500 founding places have gone",
+      "fullTitle": "Founding places have all gone"
     },
-    "lede": "A new app for finding and booking the best places to eat, drink and stay. Until it launches, the news, hidden gems and perks come to you by email.",
+    "lede": "The Wonder List is the new platform for the best places to eat, drink and stay. It starts in your inbox, and the app follows.",
     "app": {
-      "label": "The app",
-      "title": "One app for the best places to eat, drink and stay.",
+      "label": "The platform",
+      "title": "One platform for the best places to eat, drink and stay.",
       "text": [
         "The Wonder List is a luxury lifestyle members’ club for those looking to discover the wondrous world around them.",
-        "The app puts it in your pocket: find the place, book it, and be looked after when you arrive."
+        "It starts in your inbox. The app follows, and puts it all in your pocket: find the place, book it, and be looked after when you arrive."
       ],
       "rows": [
+        {
+          "title": "The news",
+          "text": "Restaurant news, new openings and hidden gems, by email as we find them."
+        },
         {
           "title": "The guide",
           "text": "The finest restaurants, the most exclusive bars, the most luxurious hotels, the wildest parties and the hidden gems. Every place is chosen by our editors."
@@ -254,6 +257,32 @@
           "text": "A few things we are keeping to ourselves until launch. Founding members see them first."
         }
       ]
+    },
+    "gets": [
+      {
+        "title": "Everyone gets",
+        "items": [
+          "All the restaurant news",
+          "The hidden gems",
+          "Perks and discounts"
+        ]
+      },
+      {
+        "title": "The first 500 also get",
+        "founding": true,
+        "items": [
+          "First access to the app",
+          "The Gold Card, free to start",
+          "The chance to win prizes"
+        ]
+      }
+    ],
+    "phoneNote": "Add your mobile if you would like the occasional text from us.",
+    "area": {
+      "title": "Want it local?",
+      "text": "Add your postcode and we will send you what is near you.",
+      "button": "Add my postcode",
+      "done": "Thank you. We will look out for places near {postcode}."
     }
   },
   "showSamples": true

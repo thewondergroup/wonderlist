@@ -656,27 +656,27 @@
         '<span class="jn-deck-count" data-deck-count>' + (firstDeck.reel ? '' : firstDeck.po.slides.length + ' slides') + '</span></a></p></div>';
     }
 
-    // The founding offer: who it is for, how many places are left (filled in from the sign-up sheet), what they get.
-    var o = f.offer;
-    var offer = !o ? '' : '<div class="jn-offer" data-offer data-limit="' + o.limit + '" data-left="' + esc(o.left) + '" data-full="' + esc(o.full) + '">' +
-      '<p class="jn-offer-top"><span class="jn-offer-label">' + esc(o.label) + '</span><span class="jn-offer-left" data-offer-left hidden></span></p>' +
-      '<span class="jn-offer-bar" aria-hidden="true"><i data-offer-bar></i></span>' +
-      '<p class="jn-offer-text" data-offer-text>' + esc(o.text) + '</p></div>';
     var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
-      '<input type="hidden" name="type" value="founding">' + offer +
+      '<input type="hidden" name="type" value="founding">' +
       '<div class="jn-fields">' +
       '<label class="jn-field"><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
       '<label class="jn-field"><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+      '<label class="jn-field"><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' +
       '</div>' + honeypot() +
       '<button class="btn btn-fill jn-submit" type="submit" data-signup-button data-full-label="' + esc(c.news.button) + '">' + esc(c.founding.button) + '</button>' +
       '<p class="form-msg" role="alert"></p>' +
       '<p class="jn-under"><span class="jn-free">' + esc(f.freeLine) + '</span>' +
       '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button></p>' +
-      '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
+      '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. ' + (f.phoneNote ? esc(f.phoneNote) + ' ' : '') + 'Unsubscribe any time.' + privacy + '</p>' +
       '</form>' +
       '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
       '<p class="jn-done-label" data-done-label></p><h2 data-done-title></h2><p data-done-text></p>' +
       '<p class="jn-note" data-signup-note hidden>Preview only. The form is not connected to a list yet, so this sign-up was not saved.</p>' +
+      // After signing up: a postcode, for people who want what is near them.
+      (f.area ? '<form class="jn-area" data-area novalidate><p class="jn-area-text"><strong>' + esc(f.area.title) + '</strong> ' + esc(f.area.text) + '</p>' +
+        '<div class="jn-area-row"><label class="jn-field"><span class="sr">Postcode</span><input name="postcode" type="text" autocomplete="postal-code" maxlength="10" placeholder="Postcode"></label>' +
+        '<button type="submit" class="btn">' + esc(f.area.button) + '</button></div>' +
+        '<p class="form-msg" role="status" data-done="' + esc(f.area.done) + '"></p></form>' : '') +
       '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
       '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
 
@@ -687,12 +687,21 @@
       return '<li' + (pt.founding ? ' data-founding-only' : '') + '>' + tick + '<span>' + esc(pt.text) + '</span></li>';
     }).join('') + '</ul>';
 
+    // What they get, said plainly: one short list for everyone, one for the first 500 founding members.
+    var o = f.offer || {};
+    var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (g) {
+      return '<div class="jn-gets-col"' + (g.founding ? ' data-founding-col data-full="' + esc(o.fullTitle || '') + '"' : '') + '><p class="jn-gets-h">' + esc(g.title) + '</p><ul>' +
+        g.items.map(function (it) { return '<li>' + tick + '<span>' + esc(it) + '</span></li>'; }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+    // The line above the headline says how many founding places are left, once the sign-up sheet has answered.
+    var eyebrow = '<p class="jn-eyebrow" data-places data-limit="' + (o.limit || 0) + '" data-left="' + esc(o.left || '') + '" data-full="' + esc(o.full || '') + '">' + esc(f.eyebrow) + '</p>';
+
     var hero = '<section class="jn-hero">' +
       '<div class="jn-ambient' + (deckLists.length >= 2 ? ' jn-ambient-deck' : '') + '" aria-hidden="true">' +
       '<img class="is-on" data-amb src="' + ctx.img(deckLists.length >= 2 ? deckLists[0].po.image : f.image) + '" alt=""><img data-amb alt=""></div>' +
       '<div class="wrap jn-hero-in">' +
       visual +
-      '<div class="jn-pitch"><p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' + headline + points + form + '</div>' +
+      '<div class="jn-pitch">' + eyebrow + headline + points + gets + form + '</div>' +
       '</div></section>';
 
     // The latest from Instagram. A carousel post is a list: its tile opens the slides right here,
@@ -1140,11 +1149,17 @@
           return;
         }
         var first = name ? name.value.trim() : '';
+        var phoneIn = form.elements.phone, phone = phoneIn ? phoneIn.value.trim() : '';
+        if (phone && (!/^[+()\d\s.-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7)) {
+          msg.textContent = 'Check the mobile number, or leave it empty.';
+          phoneIn.focus();
+          return;
+        }
         var trap = form.elements.company && form.elements.company.value;
         var label = button.textContent;
         msg.textContent = '';
         button.disabled = true; button.textContent = 'Sending';
-        (trap ? Promise.resolve(true) : send({ email: email.value.trim(), name: first, type: type, source: source(), page: location.pathname }))
+        (trap ? Promise.resolve(true) : send({ email: email.value.trim(), name: first, phone: phone, type: type, source: source(), page: location.pathname }))
           .then(function (saved) {
             button.disabled = false; button.textContent = label;
             if (saved) { try { localStorage.setItem('wl-joined', type); } catch (err) {} }
@@ -1159,6 +1174,8 @@
             var doneLabel = done.querySelector('[data-done-label]');
             if (doneLabel) doneLabel.textContent = type === 'founding' ? 'Founding member' : 'On the list';
             done.querySelector('[data-signup-note]').hidden = !!saved;
+            // Kept for the postcode, which is sent as an addition to this same sign-up.
+            done.setAttribute('data-who', JSON.stringify({ email: email.value.trim(), name: first, phone: phone, type: type }));
             form.hidden = true; done.hidden = false;
             form.parentNode.classList.add('is-done');
             var bar = rootEl.querySelector('[data-join-bar]');
@@ -1177,19 +1194,19 @@
     var fullForm = rootEl.querySelector('[data-signup-full]');
     if (fullForm) {
       var nameIn = fullForm.elements.name, submit = fullForm.querySelector('[data-signup-button]');
-      // Founding places: the sign-up sheet says how many have gone. Until it answers, the offer simply names the limit.
-      var offerEl = fullForm.querySelector('[data-offer]');
-      if (offerEl && live) {
-        var limit = +offerEl.getAttribute('data-limit');
+      // Founding places: the sign-up sheet says how many have gone, and the line above the headline says how many are left.
+      var placesEl = rootEl.querySelector('[data-places]');
+      if (placesEl && live && +placesEl.getAttribute('data-limit')) {
+        var limit = +placesEl.getAttribute('data-limit');
         var showPlaces = function (taken) {
-          var left = Math.max(0, limit - taken), leftEl = offerEl.querySelector('[data-offer-left]');
-          offerEl.querySelector('[data-offer-bar]').style.transform = 'scaleX(' + Math.min(1, Math.max(taken / limit, taken ? 0.015 : 0)).toFixed(3) + ')';
-          leftEl.hidden = false;
-          if (left > 0) { leftEl.textContent = offerEl.getAttribute('data-left').replace('{n}', left); return; }
+          var left = Math.max(0, limit - taken);
+          if (left > 0) { placesEl.textContent = placesEl.getAttribute('data-left').replace('{n}', left); return; }
           // All gone: the page carries on as a plain sign-up for the list.
-          leftEl.textContent = 'All taken';
-          offerEl.classList.add('is-full');
-          offerEl.querySelector('[data-offer-text]').textContent = offerEl.getAttribute('data-full');
+          placesEl.textContent = placesEl.getAttribute('data-full');
+          each('[data-founding-col]', function (col) {
+            col.classList.add('is-gone');
+            if (col.getAttribute('data-full')) col.querySelector('.jn-gets-h').textContent = col.getAttribute('data-full');
+          });
           fullForm.elements.type.value = 'news';
           submit.textContent = submit.getAttribute('data-full-label');
           each('[data-type-alt]', function (b) { b.hidden = true; }, fullForm);
@@ -1203,6 +1220,28 @@
           try { sessionStorage.setItem('wl-places', JSON.stringify({ n: d.founding, at: Date.now() })); } catch (err) {}
           showPlaces(d.founding);
         }).catch(function () {});
+      }
+
+      // After signing up: adding a postcode sends it to the same row on the sign-up sheet.
+      var areaForm = rootEl.querySelector('[data-area]');
+      if (areaForm) {
+        areaForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var box = areaForm.elements.postcode, note = areaForm.querySelector('.form-msg');
+          var code = box.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ');
+          if (code.replace(/ /g, '').length < 2) { note.textContent = 'Enter a postcode, or just the first half, for example W1 or SW3.'; box.focus(); return; }
+          var who = {};
+          try { who = JSON.parse(areaForm.parentNode.getAttribute('data-who') || '{}'); } catch (err) {}
+          var b = areaForm.querySelector('button'), was = b.textContent;
+          b.disabled = true; b.textContent = 'Sending';
+          send({ email: who.email || '', name: who.name || '', phone: who.phone || '', type: who.type || 'news', postcode: code, source: source(), page: location.pathname })
+            .then(function () {
+              b.disabled = false; b.textContent = was;
+              areaForm.classList.add('is-saved');
+              note.textContent = note.getAttribute('data-done').replace('{postcode}', code);
+            })
+            .catch(function () { b.disabled = false; b.textContent = was; note.textContent = 'That did not send. Check your connection and try again.'; });
+        });
       }
 
       // The deck of lists turns to the next cover every few seconds, and waits while someone is on it.

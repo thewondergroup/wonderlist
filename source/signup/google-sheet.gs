@@ -12,8 +12,9 @@
    Edit the wording below, save, then Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy.
    The address stays the same.
 
-   Each sign-up becomes one row: date, first name, email, type, where they came from, page, welcome email sent.
-   Someone who signs up twice gets one row and one email. Google limits how many emails it will send in a day.
+   Each sign-up becomes one row: date, first name, email, type, where they came from, page, welcome email sent,
+   mobile, postcode. Someone who signs up twice gets one row and one email. A postcode added after signing up
+   goes onto the same row. Google limits how many emails it will send in a day.
 
    FOUNDING PLACES
    Only the first 500 founding members get the founding offer (foundingLimit below). Rows are in the order
@@ -46,12 +47,13 @@ var SETTINGS = {
     preview: 'You are one of the first 500. Here is what founding membership means.',
     label: 'Founding member',
     heading: 'Welcome to the club',
-    intro: 'You are one of the first 500 founding members of The Wonder List, our guide to places of quality and style. Here is what that means.',
+    intro: 'You are one of the first 500 founding members of The Wonder List. Here is what you get.',
     perks: [
-      ['First into the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
-      ['The Gold Card, free to start', 'Our paid membership, on us to begin with: special access, perks and discounts. We will send the details before launch.'],
-      ['Prizes to be won', 'As one of the first in, you could win prizes just for being early. More on that soon.'],
-      ['Until then', 'Restaurant news, new openings and hidden gems land in your inbox as we publish them.']
+      ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
+      ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.'],
+      ['First access to the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
+      ['The Gold Card, free to start', 'Our paid membership, on us to begin with: special access, perks and discounts. Details before launch.'],
+      ['The chance to win prizes', 'Founding members could win prizes. More on that soon.']
     ],
     closing: 'See you inside.'
   },
@@ -60,12 +62,12 @@ var SETTINGS = {
     preview: 'Restaurant news, hidden gems and perks are on their way.',
     label: 'On the list',
     heading: 'You are on the list',
-    intro: 'Thank you for joining The Wonder List, our guide to places of quality and style. Here is what to expect.',
+    intro: 'Thank you for joining The Wonder List. Here is what you get.',
     // Used in place of the line above when someone asked to be a founding member after the 500 places had gone.
-    lateIntro: 'The 500 founding places had gone by the time you signed up, so we have put you on the list instead. Here is what to expect.',
+    lateIntro: 'The 500 founding places had gone by the time you signed up, so we have put you on the list instead. Here is what you get.',
     perks: [
-      ['Every new list', 'Restaurant news, new openings and hidden gems land in your inbox as we publish them.'],
-      ['Discounts and perks', 'At restaurants, bars and hotels, for people on the list.']
+      ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
+      ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.']
     ],
     closing: 'More soon.'
   },
@@ -108,20 +110,27 @@ function doPost(e) {
 
   var type = p.type === 'founding' ? 'founding' : 'news';
   var name = clean(p.name).slice(0, 40);
+  var phone = clean(p.phone).replace(/[^+\d ()-]/g, '').slice(0, 20);
+  if (phone.replace(/\D/g, '').length < 7) phone = '';
+  var postcode = clean(p.postcode).toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10);
   var book = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = book.getSheetByName(SETTINGS.sheetName) || book.insertSheet(SETTINGS.sheetName);
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    if (sheet.getLastRow() === 0) sheet.appendRow(['Date', 'First name', 'Email', 'Type', 'Source', 'Page', 'Welcome email']);
+    if (sheet.getLastRow() === 0) sheet.appendRow(['Date', 'First name', 'Email', 'Type', 'Source', 'Page', 'Welcome email', 'Mobile', 'Postcode']);
+    // A sheet started before mobiles and postcodes were collected gets the two new headings.
+    if (!sheet.getRange(1, 8).getValue()) sheet.getRange(1, 8, 1, 2).setValues([['Mobile', 'Postcode']]);
 
     var rows = people(sheet);
     var placesLeft = foundingCount(rows) < SETTINGS.foundingLimit;
 
-    // Already signed up: no second row and no second email. A news sign-up can still step up to founding
-    // member while there are places.
+    // Already signed up: no second row and no second email. A postcode or mobile sent later is added to their
+    // row. A news sign-up can still step up to founding member while there are places.
     for (var i = 0; i < rows.length; i++) {
       if (String(rows[i][0]).toLowerCase() === email) {
+        if (postcode) sheet.getRange(i + 2, 9).setValue(postcode);
+        if (phone && !sheet.getRange(i + 2, 8).getValue()) sheet.getRange(i + 2, 8).setValue(text(phone));
         if (type === 'founding' && placesLeft && String(rows[i][1]) !== 'Founding member') {
           sheet.getRange(i + 2, 4).setValue('Founding member');
           CacheService.getScriptCache().remove('founding');
@@ -144,7 +153,7 @@ function doPost(e) {
       sent = 'Not sent: ' + String(err).slice(0, 80);
     }
     var label = type === 'founding' ? 'Founding member' : late ? 'News (founding places full)' : 'News';
-    sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent]);
+    sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent, text(phone), postcode]);
     if (type === 'founding') CacheService.getScriptCache().remove('founding');
   } finally {
     lock.releaseLock();
@@ -257,6 +266,8 @@ function sendTestEmail() {
 
 function clean(value) { return String(value || '').replace(/[\r\n<>]/g, ' ').trim(); }
 function esc(value) { return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+// A phone number is kept as text, so the sheet does not drop its leading 0 or +.
+function text(value) { return value ? "'" + value : ''; }
 // Keep text as text, so nothing typed into the form can run as a spreadsheet formula.
 function safe(value) {
   var v = clean(value).slice(0, 200);
