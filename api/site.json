@@ -116,7 +116,7 @@
   ],
   "holding": true,
   "signup": {
-    "endpoint": "",
+    "endpoint": "https://script.google.com/macros/s/AKfycbyuOHoIY5hApjHlPHp717uGM2aJUQvqo9q4oIpeXgNWCJ4JWKsDum0qFa3ImJZKRmRL/exec",
     "privacyUrl": ""
   },
   "founding": {
