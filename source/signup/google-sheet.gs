@@ -24,7 +24,8 @@ var SETTINGS = {
   fromName: 'The Wonder List',
   fromAddress: 'members@thewonderlist.com',
   replyTo: 'members@thewonderlist.com',
-  siteUrl: 'https://thewonderlist.com',
+  // Where the button in the email goes. Instagram for now; change to https://thewonderlist.com once the domain shows the site.
+  siteUrl: 'https://www.instagram.com/the.wonder.list/',
   instagram: 'https://www.instagram.com/the.wonder.list/',
   sheetName: 'Sign-ups',
 
