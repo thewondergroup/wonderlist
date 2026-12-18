@@ -1,7 +1,7 @@
 {
   "name": "The Wonder List",
   "tagline": "A guide to places of quality and style",
-  "description": "The Wonder List is a guide to the best places to eat, drink and stay. Gold Card members get special access, perks at every visit and monthly gifts.",
+  "description": "The Wonder List is a guide to the best places to eat, drink and stay. Gold Card members get special access and perks at every visit.",
   "url": "https://thewonderlist.com",
   "instagram": "the.wonder.list",
   "email": "wonderlist@thewonder.group",
@@ -127,7 +127,7 @@
         "label": "Founding member",
         "button": "Become a founding member",
         "done": "You are a founding member",
-        "doneText": "Your welcome email is on its way. We will write again before launch with your Gold Card and prize draw details."
+        "doneText": "Your welcome email is on its way. We will write again before launch with your founding Gold Card."
       },
       "news": {
         "label": "Or just send me the news",
@@ -143,11 +143,11 @@
       },
       {
         "q": "What does a founding member get?",
-        "a": "The first 500 founding members are invited into the new Wonder List app before it opens to everyone, get the Gold Card free to start, and are entered into the first monthly prize draw. We will confirm the details by email before launch."
+        "a": "The first 500 founding members are invited into the new Wonder List app before it opens to everyone, get the Gold Card free to start, and could win prizes just for being early. We will confirm the details by email before launch."
       },
       {
         "q": "What is the Gold Card?",
-        "a": "The app’s paid membership. Gold Card members get special access, perks including discounts, and the chance to win monthly gifts, from meals to holidays."
+        "a": "The app’s paid membership. Gold Card members get special access, and perks including discounts. There is more to it, which we will share at launch."
       },
       {
         "q": "Does it cost anything?",
@@ -155,7 +155,7 @@
       },
       {
         "q": "What is The Wonder List?",
-        "a": "A guide and booking app for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. Gold Card members get special access, perks and discounts, and the chance to win monthly gifts. There is a date roulette too: tell it the mood of the evening and it plans the night."
+        "a": "A guide and booking app for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. Gold Card members get special access, perks and discounts. The rest we are saving for launch."
       }
     ],
     "eyebrow": "The Wonder List app is launching",
@@ -170,7 +170,7 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "The Wonder List is a new app for finding and booking the best places to eat, drink and stay. Sign up for restaurant news, hidden gems and perks. The first 500 founding members are first in, with the Gold Card free to start and a place in the first prize draw.",
+    "summary": "The Wonder List is a new app for finding and booking the best places to eat, drink and stay. Sign up for restaurant news, hidden gems and perks. The first 500 founding members are first in, with the Gold Card free to start and the chance to win prizes.",
     "headline": [
       "Restaurant news.",
       "Hidden gems. Perks.",
@@ -225,7 +225,7 @@
       "limit": 500,
       "label": "The first 500 founding members",
       "left": "{n} places left",
-      "text": "First into the app, the Gold Card free to start, and a place in the first prize draw.",
+      "text": "First into the app, the Gold Card free to start, and the chance to win prizes just for being early.",
       "full": "All 500 founding places have gone. You can still join the list for restaurant news, hidden gems and perks."
     },
     "lede": "A new app for finding and booking the best places to eat, drink and stay. Until it launches, the news, hidden gems and perks come to you by email.",
@@ -250,12 +250,8 @@
           "text": "The paid membership. Special access, plus perks and discounts when you arrive."
         },
         {
-          "title": "Monthly gifts",
-          "text": "Every month, Gold Card members can win gifts that range from meals to holidays."
-        },
-        {
-          "title": "Date roulette",
-          "text": "Tell it the mood of the evening and it plans the night for you."
+          "title": "And the rest",
+          "text": "A few things we are keeping to ourselves until launch. Founding members see them first."
         }
       ]
     }

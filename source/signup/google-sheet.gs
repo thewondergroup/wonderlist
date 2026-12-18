@@ -50,7 +50,7 @@ var SETTINGS = {
     perks: [
       ['First into the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
       ['The Gold Card, free to start', 'Our paid membership, on us to begin with: special access, perks and discounts. We will send the details before launch.'],
-      ['The first prize draw', 'You are entered into our first monthly draw. Gifts range from meals to holidays.'],
+      ['Prizes to be won', 'As one of the first in, you could win prizes just for being early. More on that soon.'],
       ['Until then', 'Restaurant news, new openings and hidden gems land in your inbox as we publish them.']
     ],
     closing: 'See you inside.'
