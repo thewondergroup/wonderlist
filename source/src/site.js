@@ -596,7 +596,9 @@
   }
   /* A post's heading and one line under it, from the first two lines of its caption. */
   function postText(po) {
-    var lines = String(po.caption || '').split(/\n+/).map(function (l) { return l.replace(/#[^\s#]+/g, '').trim(); }).filter(Boolean);
+    var lines = String(po.caption || '').split(/\n+/).map(function (l) {
+      return l.replace(/#[^\s#]+/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+    }).filter(Boolean);
     return { head: clip(lines[0] || 'On Instagram', 64), sub: clip(lines[1] || '', 96) };
   }
 
@@ -637,9 +639,10 @@
       visual = '<div class="jn-deck" data-deck><div class="jn-deck-cards">' + deckLists.map(function (d, k) {
         var t = postText(d.po), n = deckLists.length;
         var pos = k === 0 ? 0 : k === 1 ? 1 : k === n - 1 ? 2 : 9;
-        return '<a class="jn-deck-card" href="' + esc(d.po.permalink) + '" data-list="' + d.i + '" data-pos="' + pos + '" data-title="' + esc(t.head) + '" data-count="' + d.po.slides.length + '">' +
+        return '<a class="jn-deck-card" style="--k:' + k + '" href="' + esc(d.po.permalink) + '" data-list="' + d.i + '" data-pos="' + pos + '" data-title="' + esc(t.head) + '" data-count="' + d.po.slides.length + '">' +
           '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '"></a>';
       }).join('') + '</div>' +
+        '<div class="jn-deck-ticks" aria-hidden="true">' + deckLists.map(function (d, k) { return '<i' + (k === 0 ? ' class="is-on"' : '') + '></i>'; }).join('') + '</div>' +
         '<p class="jn-deck-cap"><span class="jn-deck-kicker">' + esc(f.deckLabel) + '</span>' +
         '<strong data-deck-title>' + esc(firstText.head) + '</strong>' +
         '<a class="jn-deck-link" href="' + esc(deckLists[0].po.permalink) + '" data-list="' + deckLists[0].i + '" data-deck-link>See the list<span class="sr">: </span><span class="jn-deck-count" data-deck-count>' + deckLists[0].po.slides.length + ' slides</span></a></p></div>';
@@ -657,19 +660,20 @@
       '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
       '</form>' +
       '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
-      '<h2 data-done-title></h2><p data-done-text></p>' +
+      '<p class="jn-done-label" data-done-label></p><h2 data-done-title></h2><p data-done-text></p>' +
       '<p class="jn-note" data-signup-note hidden>Preview only. The form is not connected to a list yet, so this sign-up was not saved.</p>' +
       '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
       '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
 
-    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span' + (i ? ' class="jn-h1-second"' : '') + '>' + esc(l) + '</span>'; }).join(' ') + '</h1>';
+    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line' + (i ? ' jn-h1-second' : '') + '" style="--l:' + i + '"><span>' + esc(l) + '</span></span>'; }).join(' ') + '</h1>';
     var tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var points = '<ul class="jn-points">' + f.points.map(function (pt) {
       return '<li' + (pt.founding ? ' data-founding-only' : '') + '>' + tick + '<span>' + esc(pt.text) + '</span></li>';
     }).join('') + '</ul>';
 
     var hero = '<section class="jn-hero">' +
-      '<div class="jn-ambient" aria-hidden="true"><img src="' + ctx.img(f.image) + '" alt=""></div>' +
+      '<div class="jn-ambient' + (deckLists.length >= 2 ? ' jn-ambient-deck' : '') + '" aria-hidden="true">' +
+      '<img class="is-on" data-amb src="' + ctx.img(deckLists.length >= 2 ? deckLists[0].po.image : f.image) + '" alt=""><img data-amb alt=""></div>' +
       '<div class="wrap jn-hero-in">' +
       visual +
       '<div class="jn-pitch"><p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' + headline + points + form + '</div>' +
@@ -712,6 +716,15 @@
         '<div class="jn-strip" aria-hidden="true"><div class="jn-strip-run">' + tiles + tiles + '</div></div></section>';
     }
 
+    // What the club is, in the words of the current site: one sentence, then the five things it covers.
+    // The five lines light up one after another as the page is scrolled.
+    var club = !f.club ? '' : '<section class="jn-club" data-club><div class="wrap jn-club-in">' +
+      '<p class="jn-club-text">' + esc(f.club.text) + '</p>' +
+      '<ul class="jn-club-lines">' + f.club.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<p class="jn-club-close">' + esc(f.club.close) + '</p>' +
+      '<p class="jn-club-act"><button type="button" class="btn btn-fill jn-club-btn" data-join-jump>' + esc(c.founding.button) + '</button></p>' +
+      '</div></section>';
+
     var faq = '<section class="jn-faq-sec"><div class="wrap jn-faq">' +
       f.faq.map(function (q) { return '<details><summary>' + esc(q.q) + '</summary><p>' + esc(q.a) + '</p></details>'; }).join('') +
       '</div></section>';
@@ -724,7 +737,7 @@
 
     var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(c.founding.button) + '</button></div>';
 
-    return '<div class="jn">' + top + '<main>' + hero + strip + faq + '</main>' + foot + bar + viewer + '</div>';
+    return '<div class="jn">' + top + '<main>' + hero + strip + club + faq + '</main>' + foot + bar + viewer + '</div>';
   }
 
   /* The page to put in the Instagram bio. */
@@ -858,7 +871,7 @@
 
   var SAVED_FALLBACK = [];
   var MENU_BOUND = false, CLOSE_MENU = function () {};
-  var WL_DECK = 0;
+  var WL_DECK = 0, WL_CLUB = null;
 
   function mount(rootEl, data, ctx) {
     var each = function (sel, fn, scope) { Array.prototype.forEach.call((scope || rootEl).querySelectorAll(sel), fn); };
@@ -1118,6 +1131,8 @@
             var copy = data.site.founding.choices[type];
             done.querySelector('[data-done-title]').textContent = copy.done + (first ? ', ' + first : '') + '.';
             done.querySelector('[data-done-text]').textContent = copy.doneText;
+            var doneLabel = done.querySelector('[data-done-label]');
+            if (doneLabel) doneLabel.textContent = type === 'founding' ? 'Founding member' : 'On the list';
             done.querySelector('[data-signup-note]').hidden = !!saved;
             form.hidden = true; done.hidden = false;
             form.parentNode.classList.add('is-done');
@@ -1151,6 +1166,17 @@
       if (deck) {
         var cards = [].slice.call(deck.querySelectorAll('.jn-deck-card')), front = 0, held = false;
         var capTitle = deck.querySelector('[data-deck-title]'), capLink = deck.querySelector('[data-deck-link]'), capCount = deck.querySelector('[data-deck-count]');
+        var ticks = [].slice.call(deck.querySelectorAll('.jn-deck-ticks i'));
+        // Two soft layers behind the page take turns showing the front cover, so the light changes with the list.
+        var amb = [].slice.call(rootEl.querySelectorAll('.jn-ambient-deck [data-amb]')), ambOn = 0;
+        var light = function (src) {
+          if (amb.length < 2 || amb[ambOn].getAttribute('src') === src) return;
+          var cur = amb[ambOn], nxt = amb[1 - ambOn], swapped = false;
+          var swap = function () { if (swapped) return; swapped = true; nxt.classList.add('is-on'); cur.classList.remove('is-on'); ambOn = 1 - ambOn; };
+          nxt.onload = swap;
+          nxt.src = src;
+          if (nxt.complete && nxt.naturalWidth) swap();
+        };
         var lay = function () {
           var n = cards.length;
           cards.forEach(function (card, k) {
@@ -1163,6 +1189,8 @@
           capCount.textContent = top.getAttribute('data-count') + ' slides';
           capLink.setAttribute('data-list', top.getAttribute('data-list'));
           capLink.href = top.href;
+          ticks.forEach(function (t, k) { t.classList.toggle('is-on', k === front); });
+          light(top.querySelector('img').getAttribute('src'));
         };
         // A card at the back comes to the front when it is picked; the one in front opens its list.
         cards.forEach(function (card, k) {
@@ -1185,18 +1213,39 @@
         }
       }
 
-      // The pictures shift a little against each other as the pointer moves across them.
-      var trio = rootEl.querySelector('[data-trio]');
+      // The deck leans a little towards the pointer and a soft light follows it across the top of the page.
+      var heroEl = rootEl.querySelector('.jn-hero');
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (trio && fine && !calm) {
-        var hero = trio.parentNode.parentNode;
-        hero.addEventListener('pointermove', function (e) {
-          var r = hero.getBoundingClientRect();
-          trio.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-          trio.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      if (heroEl && fine && !calm) {
+        heroEl.addEventListener('pointermove', function (e) {
+          var r = heroEl.getBoundingClientRect();
+          heroEl.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          heroEl.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+          heroEl.style.setProperty('--gx', Math.round(e.clientX - r.left) + 'px');
+          heroEl.style.setProperty('--gy', Math.round(e.clientY - r.top) + 'px');
+          heroEl.classList.add('is-lit');
         });
-        hero.addEventListener('pointerleave', function () { trio.style.removeProperty('--px'); trio.style.removeProperty('--py'); });
+        heroEl.addEventListener('pointerleave', function () {
+          heroEl.style.removeProperty('--px'); heroEl.style.removeProperty('--py'); heroEl.classList.remove('is-lit');
+        });
+      }
+
+      // The club's five lines: each lights as it comes up the page, and the newest one is gold.
+      if (WL_CLUB) { window.removeEventListener('scroll', WL_CLUB); WL_CLUB = null; }
+      var clubEl = rootEl.querySelector('[data-club]');
+      if (clubEl && !calm) {
+        var clubLines = [].slice.call(clubEl.querySelectorAll('.jn-club-lines li')), clubWait = false;
+        var clubLight = function () {
+          clubWait = false;
+          var edge = window.innerHeight * 0.74, last = -1;
+          clubLines.forEach(function (li, i) { var on = li.getBoundingClientRect().top < edge; li.classList.toggle('is-on', on); if (on) last = i; });
+          clubLines.forEach(function (li, i) { li.classList.toggle('is-now', i === last); });
+        };
+        WL_CLUB = function () { if (!clubWait) { clubWait = true; window.requestAnimationFrame(clubLight); } };
+        clubEl.classList.add('is-live');
+        window.addEventListener('scroll', WL_CLUB, { passive: true });
+        clubLight();
       }
 
       function jump() {

@@ -187,6 +187,17 @@
       }
     ],
     "postsTitle": "The latest lists",
+    "club": {
+      "text": "The Wonder List is a luxury lifestyle members’ club for those looking to discover the wondrous world around them.",
+      "lines": [
+        "The finest restaurants",
+        "The most exclusive bars",
+        "The most luxurious hotels",
+        "The wildest parties",
+        "The hidden gems"
+      ],
+      "close": "The very best of everything, all around you."
+    },
     "shots": {
       "main": [
         {
