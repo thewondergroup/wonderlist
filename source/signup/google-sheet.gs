@@ -130,7 +130,7 @@ function doPost(e) {
     for (var i = 0; i < rows.length; i++) {
       if (String(rows[i][0]).toLowerCase() === email) {
         if (postcode) sheet.getRange(i + 2, 9).setValue(postcode);
-        if (phone && !sheet.getRange(i + 2, 8).getValue()) sheet.getRange(i + 2, 8).setValue(text(phone));
+        if (phone && !sheet.getRange(i + 2, 8).getValue()) sheet.getRange(i + 2, 8).setValue(asText(phone));
         if (type === 'founding' && placesLeft && String(rows[i][1]) !== 'Founding member') {
           sheet.getRange(i + 2, 4).setValue('Founding member');
           CacheService.getScriptCache().remove('founding');
@@ -153,7 +153,7 @@ function doPost(e) {
       sent = 'Not sent: ' + String(err).slice(0, 80);
     }
     var label = type === 'founding' ? 'Founding member' : late ? 'News (founding places full)' : 'News';
-    sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent, text(phone), postcode]);
+    sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent, asText(phone), postcode]);
     if (type === 'founding') CacheService.getScriptCache().remove('founding');
   } finally {
     lock.releaseLock();
@@ -267,7 +267,7 @@ function sendTestEmail() {
 function clean(value) { return String(value || '').replace(/[\r\n<>]/g, ' ').trim(); }
 function esc(value) { return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 // A phone number is kept as text, so the sheet does not drop its leading 0 or +.
-function text(value) { return value ? "'" + value : ''; }
+function asText(value) { return value ? "'" + value : ''; }
 // Keep text as text, so nothing typed into the form can run as a spreadsheet formula.
 function safe(value) {
   var v = clean(value).slice(0, 200);
