@@ -668,12 +668,13 @@
         '<a class="text-link" href="' + insta + '">@' + esc(s.instagram) + '</a></div></div></div>' +
         '<div class="rail" data-rail tabindex="0" role="group" aria-label="Latest from Instagram">' + posts.map(function (po, i) {
           var t = postText(po), n = (po.slides || []).length;
+          // The picture is shown clean, because real slides carry their own lettering. The words sit underneath.
           return '<div class="rail-card jn-post"><a href="' + esc(po.permalink) + '"' + (n > 1 ? ' data-list="' + i + '"' : '') + '>' +
-            '<img src="' + ctx.img(po.image) + '" alt="" loading="lazy">' +
+            '<span class="jn-post-img"><img src="' + ctx.img(po.image) + '" alt="" loading="lazy">' +
             (n > 1 ? '<span class="jn-post-count"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="9" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 2.2h7.3c.8 0 1.5.7 1.5 1.5V12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' + n + '<span class="sr"> slides</span></span>' :
-              po.type === 'VIDEO' ? '<span class="jn-post-play" aria-hidden="true"></span>' : '') +
+              po.type === 'VIDEO' ? '<span class="jn-post-play" aria-hidden="true"></span>' : '') + '</span>' +
             '<span class="jn-post-text"><strong>' + esc(t.head) + '</strong>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '') +
-            (n > 1 ? '<em>See the list</em>' : '') + '</span></a></div>';
+            '<em>' + (n > 1 ? 'See the list' : po.type === 'VIDEO' ? 'Watch on Instagram' : 'See it on Instagram') + '</em></span></a></div>';
         }).join('') + '</div>' +
         (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The latest carousels from @' + esc(s.instagram) + ' will show here once the account is connected.</p></div>' : '') +
         '</section>';

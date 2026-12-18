@@ -14,6 +14,7 @@ const data = { site: read('site.json'), places: read('places.json'), guides: rea
 // Instagram posts are optional. They are pulled in by source/instagram.js.
 const igFile = path.join(root, 'content', 'instagram.json');
 data.instagram = fs.existsSync(igFile) ? JSON.parse(fs.readFileSync(igFile, 'utf8')) : { sample: false, posts: [] };
+const previewData = Object.assign({}, data, { instagram: JSON.parse(fs.readFileSync(path.join(root, 'content', 'instagram.sample.json'), 'utf8')) });
 const SITE = data.site.url;
 
 // Fail the build on broken references, so the site and the app never get bad data.
@@ -167,7 +168,9 @@ function copyShared(out, inlineFonts) {
   }
   write(path.join(out, 'js/site.js'), fs.readFileSync(path.join(root, 'src/site.js'), 'utf8'));
   // Sample Instagram posts are for the preview only. They never go out with the live site.
-  const shown = !inlineFonts && data.instagram.sample && !data.site.showSamples ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
+  // The preview keeps to the sample lists, so it never carries copies of the real Instagram pictures.
+  const shown = inlineFonts ? previewData
+    : data.instagram.sample && !data.site.showSamples ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
   write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(shown).replace(/</g, '\\u003c') + ';\n');
   // The feed for the app: same content the pages are built from.
   write(path.join(out, 'api/places.json'), JSON.stringify(data.places, null, 2));
@@ -254,7 +257,7 @@ buildStatic(path.join(repo, 'docs'));
 /* ---- preview (one page, hash routes, fonts inlined) ---- */
 const prev = path.join(root, 'preview');
 copyShared(prev, true);
-const home = WL.render(WL.makeCtx('app', '', data.site), data, { name: HOLDING ? 'join' : 'home' });
+const home = WL.render(WL.makeCtx('app', '', data.site), previewData, { name: HOLDING ? 'join' : 'home' });
 write(path.join(prev, 'index.html'), doc({
   title: 'The Wonder List', description: data.site.description, base: '',
   search: 'Preview of The Wonder List website. It opens on a sign-up page for founding members and news, with a gold membership card that takes your name, and also holds a sample guide to restaurants, bars and hotels in London with guides, a roulette that plans an evening and a saved list. Dark, editorial, black and gold.',
