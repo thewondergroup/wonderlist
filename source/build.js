@@ -48,7 +48,14 @@ const FONTS = [
   ['Julius Sans One', 400, 'normal', 'julius-sans-one-latin-400-normal.woff2'],
   ['Inter', 400, 'normal', 'inter-latin-400-normal.woff2'],
   ['Inter', 500, 'normal', 'inter-latin-500-normal.woff2'],
-  ['Inter', 600, 'normal', 'inter-latin-600-normal.woff2']
+  ['Inter', 600, 'normal', 'inter-latin-600-normal.woff2'],
+  // The sign-up page: Cormorant Garamond, the lettering on the Instagram list covers, with Jost beside it.
+  ['Cormorant Garamond', 400, 'normal', 'cormorant-garamond-latin-400-normal.woff2'],
+  ['Cormorant Garamond', 400, 'italic', 'cormorant-garamond-latin-400-italic.woff2'],
+  ['Cormorant Garamond', 500, 'normal', 'cormorant-garamond-latin-500-normal.woff2'],
+  ['Cormorant Garamond', 500, 'italic', 'cormorant-garamond-latin-500-italic.woff2'],
+  ['Jost', 400, 'normal', 'jost-latin-400-normal.woff2'],
+  ['Jost', 500, 'normal', 'jost-latin-500-normal.woff2']
 ];
 function fontCss(inline) {
   return FONTS.map(([family, weight, style, file]) => {
