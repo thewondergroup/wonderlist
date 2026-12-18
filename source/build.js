@@ -99,7 +99,20 @@ function structured(out, route, url) {
   return ld.map((o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
 }
 
-function doc({ title, description, body, base, url, image, extraHead, script, type, search }) {
+// A short stamp of the current styles, scripts and content. It goes on the end of their addresses,
+// so a browser that has an older copy saved fetches the new one as soon as the site changes.
+let stamp = '';
+function version() {
+  if (!stamp) {
+    const h = require('crypto').createHash('sha1');
+    ['src/site.css', 'src/site.js'].forEach((f) => h.update(fs.readFileSync(path.join(root, f))));
+    h.update(JSON.stringify(data));
+    stamp = '?v=' + h.digest('hex').slice(0, 8);
+  }
+  return stamp;
+}
+
+function doc({ title, description, body, base, url, image, extraHead, script, type, search, v = '' }) {
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -115,13 +128,13 @@ ${url ? `<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 ${image ? `<meta property="og:image" content="${image}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 ${url ? `<link rel="alternate" type="application/rss+xml" title="${esc(data.site.name)} guides" href="${SITE}/feed.xml">` : ''}
 <link rel="stylesheet" href="${base}css/fonts.css">
-<link rel="stylesheet" href="${base}css/site.css">
+<link rel="stylesheet" href="${base}css/site.css${v}">
 ${extraHead || ''}
 </head>
 <body>
 ${body}
-<script src="${base}js/content.js"></script>
-<script src="${base}js/site.js"></script>
+<script src="${base}js/content.js${v}"></script>
+<script src="${base}js/site.js${v}"></script>
 <script>${script}</script>
 </body>
 </html>
@@ -202,7 +215,8 @@ pages.forEach((pg) => {
   const img = out.item && out.item.image ? out.item.image : 'dining-room.jpg';
   write(path.join(dist, pg.file), doc({
     title: out.title, description: out.description, body: out.html, base, url,
-    image: SITE + '/img/' + img, extraHead: (hide ? '<meta name="robots" content="noindex">\n' : '') + structured(out, pg.route, url),
+    image: SITE + '/img/' + img, v: version(),
+      extraHead: (hide ? '<meta name="robots" content="noindex">\n' : '') + structured(out, pg.route, url),
     type: pg.route.name === 'guide' ? 'article' : 'website',
     script: `WL.mount(document, WL_CONTENT, WL.makeCtx('static', '${base}', WL_CONTENT.site));`
   }));
