@@ -147,7 +147,7 @@ function write(file, text) {
   fs.writeFileSync(file, text);
 }
 // Only ever remove what the build itself writes, so the repository's own files are safe.
-const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'places', 'guides', 'london', 'sitemap.xml', 'robots.txt', 'feed.xml', '.nojekyll'];
+const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'mail', 'places', 'guides', 'london', 'sitemap.xml', 'robots.txt', 'feed.xml', '.nojekyll'];
 function clean(out) {
   if (!fs.existsSync(out)) return;
   GENERATED.forEach((n) => fs.rmSync(path.join(out, n), { recursive: true, force: true }));
@@ -160,6 +160,20 @@ function copyShared(out, inlineFonts) {
   // Reel videos, when there are any, live in assets/video and are copied as they are.
   const vids = path.join(root, 'assets/video');
   if (fs.existsSync(vids)) { fs.mkdirSync(path.join(out, 'video'), { recursive: true }); fs.readdirSync(vids).forEach((v) => fs.copyFileSync(path.join(vids, v), path.join(out, 'video', v))); }
+  // Pictures for the welcome email (source/signup/google-sheet.gs). The email always asks for the same
+  // three addresses, mail/list-1.jpg to list-3.jpg, so it shows whatever the newest lists are when it is opened.
+  if (!inlineFonts) {
+    const mail = path.join(root, 'assets/mail');
+    fs.mkdirSync(path.join(out, 'mail'), { recursive: true });
+    if (fs.existsSync(mail)) fs.readdirSync(mail).forEach((f) => fs.copyFileSync(path.join(mail, f), path.join(out, 'mail', f)));
+    if (!data.instagram.sample) {
+      const posts = data.instagram.posts || [];
+      const lists = posts.filter((po) => po.type === 'CAROUSEL_ALBUM');
+      lists.concat(posts.filter((po) => lists.indexOf(po) === -1)).slice(0, 3).forEach((po, i) => {
+        if (po.image && images.has(po.image)) fs.copyFileSync(path.join(root, 'assets/img', po.image), path.join(out, 'mail', 'list-' + (i + 1) + '.jpg'));
+      });
+    }
+  }
   write(path.join(out, 'css/site.css'), fs.readFileSync(path.join(root, 'src/site.css'), 'utf8'));
   write(path.join(out, 'css/fonts.css'), fontCss(inlineFonts));
   if (!inlineFonts) {
