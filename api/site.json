@@ -127,13 +127,13 @@
         "label": "Founding member",
         "button": "Become a founding member",
         "done": "You are a founding member",
-        "doneText": "We will email you before the relaunch is announced anywhere else, and invite you into the new app first."
+        "doneText": "We will email you before the launch is announced anywhere else, and invite you into the new app first."
       },
       "news": {
         "label": "News only",
         "button": "Send me the news",
         "done": "You are on the list",
-        "doneText": "We will email you the relaunch date and the best new places as we add them."
+        "doneText": "We will email you the launch date and the best new places as we add them."
       }
     },
     "faq": [
@@ -154,7 +154,7 @@
         "a": "A guide to places of quality and style: restaurants, bars and hotels, each one chosen by our editors. Gold Card members get special access, a perk when they arrive and the chance to win monthly gifts."
       }
     ],
-    "eyebrow": "The Wonder List app is relaunching",
+    "eyebrow": "The Wonder List app is launching",
     "strip": [
       "scallop.jpg",
       "terrace-arches.jpg",

@@ -737,7 +737,7 @@
       item(ctx.link('roulette'), 'Roulette', 'Let us plan your evening') +
       rest.map(function (g) { return item(ctx.link('guide', g.slug), g.kicker, g.title); }).join('') +
       item(ctx.link('places'), 'The full list', 'Browse all ' + data.places.length + ' places') +
-      item(ctx.link('join'), 'The relaunch', 'Become a founding member') +
+      item(ctx.link('join'), 'The launch', 'Become a founding member') +
       item(ctx.link('gold'), 'Gold Card', 'What members get') +
       '</div></div>';
   }
