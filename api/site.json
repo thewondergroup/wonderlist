@@ -215,5 +215,6 @@
       "title": "Get the next list first.",
       "text": "Sign up and every new list lands in your inbox, with discounts and perks."
     }
-  }
+  },
+  "showSamples": true
 }

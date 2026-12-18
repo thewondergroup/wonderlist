@@ -62,7 +62,7 @@ Set `signup.privacyUrl` to the privacy notice and a link to it appears under the
 
 `.github/workflows/instagram.yml` does this by itself: every hour, and whenever the site is pushed, it pulls the latest posts, rebuilds the site and publishes it. It needs two things set once, both listed at the top of that file: the token saved as a repository secret, and Pages set to publish from GitHub Actions. If Instagram cannot be reached on a run, the page keeps the posts it already had.
 
-The posts in `instagram.json` right now are samples (`"sample": true`). Samples show in the preview only; the live page shows a slow row of pictures in their place until real posts are pulled in. The script has not been run against the live account yet.
+The posts in `instagram.json` right now are samples (`"sample": true`). While `"showSamples"` is `true` in `site.json` they show on the built site as well, labelled as samples, and the sign-up page asks search engines not to list it. Set `showSamples` to `false` before real visitors arrive if real posts are not in yet; the page then shows a slow row of pictures in their place. The script has not been run against the live account yet.
 
 ## Putting it live
 

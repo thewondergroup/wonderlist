@@ -589,10 +589,10 @@
     return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, '') + '\u2026';
   }
 
-  /* Instagram posts to show: none on the live site while they are only samples. */
+  /* Instagram posts to show. Sample posts stay off the built site unless "showSamples" is on in site.json. */
   function shownPosts(ctx, data) {
     var ig = data.instagram || { posts: [] };
-    return ig.sample && ctx.mode !== 'app' ? [] : (ig.posts || []);
+    return ig.sample && ctx.mode !== 'app' && !data.site.showSamples ? [] : (ig.posts || []);
   }
   /* A post's heading and one line under it, from the first two lines of its caption. */
   function postText(po) {
@@ -675,7 +675,7 @@
             '<span class="jn-post-text"><strong>' + esc(t.head) + '</strong>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '') +
             (n > 1 ? '<em>See the list</em>' : '') + '</span></a></div>';
         }).join('') + '</div>' +
-        (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The live page shows the latest carousels from @' + esc(s.instagram) + ' here.</p></div>' : '') +
+        (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The latest carousels from @' + esc(s.instagram) + ' will show here once the account is connected.</p></div>' : '') +
         '</section>';
       viewer = '<dialog class="jn-viewer" data-viewer aria-labelledby="jn-viewer-title"><div class="jn-viewer-in">' +
         '<div class="jn-viewer-head"><div><h2 id="jn-viewer-title" data-viewer-title></h2><p data-viewer-sub></p></div>' +

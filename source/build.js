@@ -167,7 +167,7 @@ function copyShared(out, inlineFonts) {
   }
   write(path.join(out, 'js/site.js'), fs.readFileSync(path.join(root, 'src/site.js'), 'utf8'));
   // Sample Instagram posts are for the preview only. They never go out with the live site.
-  const shown = !inlineFonts && data.instagram.sample ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
+  const shown = !inlineFonts && data.instagram.sample && !data.site.showSamples ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
   write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(shown).replace(/</g, '\\u003c') + ';\n');
   // The feed for the app: same content the pages are built from.
   write(path.join(out, 'api/places.json'), JSON.stringify(data.places, null, 2));
@@ -211,7 +211,9 @@ pages.forEach((pg) => {
   const out = WL.render(WL.makeCtx('static', base, data.site), data, pg.route);
   const url = pageUrl(pg.canonical || pg.file);
   // The sign-up page is real, so search engines may read it even while the guide is still sample content.
-  const hide = !INDEXABLE && pg.route.name !== 'join';
+  // While sample lists are on show, it is kept out of search too.
+  const samplesOnShow = data.instagram.sample && data.site.showSamples;
+  const hide = (!INDEXABLE && pg.route.name !== 'join') || (samplesOnShow && pg.route.name === 'join');
   const img = out.item && out.item.image ? out.item.image : 'dining-room.jpg';
   write(path.join(dist, pg.file), doc({
     title: out.title, description: out.description, body: out.html, base, url,
