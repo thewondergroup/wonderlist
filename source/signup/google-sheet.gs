@@ -15,6 +15,13 @@
    Each sign-up becomes one row: date, first name, email, type, where they came from, page, welcome email sent.
    Someone who signs up twice gets one row and one email. Google limits how many emails it will send in a day.
 
+   FOUNDING PLACES
+   Only the first 500 founding members get the founding offer (foundingLimit below). Rows are in the order
+   people signed up, so the first 500 rows marked "Founding member" are the founding members. After that a
+   founding sign-up is kept as "News (founding places full)" and gets the ordinary welcome email. The website
+   asks this script how many places have gone, to show how many are left. Delete your own test rows before
+   launch, because they count.
+
    THE "FROM" ADDRESS
    Emails go out from the address in fromAddress below. That only works if the Google account that owns
    this script can already send as that address: in Gmail, Settings > Accounts > "Send mail as" must list it.
@@ -32,28 +39,32 @@ var SETTINGS = {
   pictures: 'https://thewondergroup.github.io/wonderlist/mail/',
   showLists: true,
   sheetName: 'Sign-ups',
+  foundingLimit: 500,
 
   founding: {
     subject: 'Welcome to The Wonder List, founding member',
-    preview: 'You are in. Here is what founding membership means.',
+    preview: 'You are one of the first 500. Here is what founding membership means.',
     label: 'Founding member',
     heading: 'Welcome to the club',
-    intro: 'You are now a founding member of The Wonder List, our guide to places of quality and style. Here is what that means.',
+    intro: 'You are one of the first 500 founding members of The Wonder List, our guide to places of quality and style. Here is what that means.',
     perks: [
       ['First into the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
-      ['Every new list', 'Our latest lists land in your inbox as we publish them, with the restaurant news worth knowing.'],
-      ['Discounts and perks', 'At restaurants, bars and hotels, for people on the list.']
+      ['The Gold Card, free to start', 'Our paid membership, on us to begin with: special access, perks and discounts. We will send the details before launch.'],
+      ['The first prize draw', 'You are entered into our first monthly draw. Gifts range from meals to holidays.'],
+      ['Until then', 'Restaurant news, new openings and hidden gems land in your inbox as we publish them.']
     ],
     closing: 'See you inside.'
   },
   news: {
     subject: 'You are on The Wonder List',
-    preview: 'Our latest lists, restaurant news, discounts and perks are on their way.',
+    preview: 'Restaurant news, hidden gems and perks are on their way.',
     label: 'On the list',
     heading: 'You are on the list',
     intro: 'Thank you for joining The Wonder List, our guide to places of quality and style. Here is what to expect.',
+    // Used in place of the line above when someone asked to be a founding member after the 500 places had gone.
+    lateIntro: 'The 500 founding places had gone by the time you signed up, so we have put you on the list instead. Here is what to expect.',
     perks: [
-      ['Every new list', 'Our latest lists land in your inbox as we publish them, with the restaurant news worth knowing.'],
+      ['Every new list', 'Restaurant news, new openings and hidden gems land in your inbox as we publish them.'],
       ['Discounts and perks', 'At restaurants, bars and hotels, for people on the list.']
     ],
     closing: 'More soon.'
@@ -64,6 +75,30 @@ var SETTINGS = {
   signOff: 'The Wonder List',
   footer: 'You are receiving this because you signed up at thewonderlist.com. To stop these emails, reply with the word unsubscribe.'
 };
+
+// The website asks how many founding places have gone, to show how many are left.
+function doGet() {
+  var cache = CacheService.getScriptCache();
+  var taken = cache.get('founding');
+  if (taken === null) {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SETTINGS.sheetName);
+    taken = sheet ? foundingCount(people(sheet)) : 0;
+    cache.put('founding', String(taken), 60);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ founding: Number(taken), limit: SETTINGS.foundingLimit }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Everyone on the sheet so far, as [email, type] pairs in sign-up order.
+function people(sheet) {
+  var last = sheet.getLastRow();
+  return last > 1 ? sheet.getRange(2, 3, last - 1, 2).getValues() : [];
+}
+function foundingCount(rows) {
+  var n = 0;
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][1]) === 'Founding member') n++;
+  return n;
+}
 
 function doPost(e) {
   var p = (e && e.parameter) || {};
@@ -80,36 +115,50 @@ function doPost(e) {
   try {
     if (sheet.getLastRow() === 0) sheet.appendRow(['Date', 'First name', 'Email', 'Type', 'Source', 'Page', 'Welcome email']);
 
-    // Already signed up: no second row and no second email. A news sign-up can still step up to founding member.
-    var last = sheet.getLastRow();
-    var emails = last > 1 ? sheet.getRange(2, 3, last - 1, 1).getValues() : [];
-    for (var i = 0; i < emails.length; i++) {
-      if (String(emails[i][0]).toLowerCase() === email) {
-        if (type === 'founding') sheet.getRange(i + 2, 4).setValue('Founding member');
+    var rows = people(sheet);
+    var placesLeft = foundingCount(rows) < SETTINGS.foundingLimit;
+
+    // Already signed up: no second row and no second email. A news sign-up can still step up to founding
+    // member while there are places.
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]).toLowerCase() === email) {
+        if (type === 'founding' && placesLeft && String(rows[i][1]) !== 'Founding member') {
+          sheet.getRange(i + 2, 4).setValue('Founding member');
+          CacheService.getScriptCache().remove('founding');
+          // They have had the ordinary welcome already; now they get the founding one.
+          try { if (MailApp.getRemainingDailyQuota() > 0) sendWelcome(email, name, 'founding'); } catch (err) {}
+        }
         return ContentService.createTextOutput('ok');
       }
     }
 
+    // Asked for a founding place after the last one went: on the list, with the ordinary welcome.
+    var late = type === 'founding' && !placesLeft;
+    if (late) type = 'news';
+
     var sent = 'Not sent';
     try {
-      if (MailApp.getRemainingDailyQuota() > 0) sent = sendWelcome(email, name, type);
+      if (MailApp.getRemainingDailyQuota() > 0) sent = sendWelcome(email, name, type, late);
       else sent = 'Not sent: daily limit reached';
     } catch (err) {
       sent = 'Not sent: ' + String(err).slice(0, 80);
     }
-    sheet.appendRow([new Date(), safe(name), safe(email), type === 'founding' ? 'Founding member' : 'News', safe(p.source), safe(p.page), sent]);
+    var label = type === 'founding' ? 'Founding member' : late ? 'News (founding places full)' : 'News';
+    sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent]);
+    if (type === 'founding') CacheService.getScriptCache().remove('founding');
   } finally {
     lock.releaseLock();
   }
   return ContentService.createTextOutput('ok');
 }
 
-function sendWelcome(email, name, type) {
+function sendWelcome(email, name, type, late) {
   var c = SETTINGS[type];
-  var text = [c.heading + (name ? ', ' + name : '') + '.', '', c.intro, '']
+  var intro = late && c.lateIntro ? c.lateIntro : c.intro;
+  var text = [c.heading + (name ? ', ' + name : '') + '.', '', intro, '']
     .concat(c.perks.map(function (k) { return k[0] + ': ' + k[1]; }),
       ['', SETTINGS.free, '', SETTINGS.button + ': ' + SETTINGS.siteUrl, '', c.closing, SETTINGS.signOff, '', SETTINGS.footer]).join('\n');
-  var options = { htmlBody: welcomeHtml(name, type), name: SETTINGS.fromName, replyTo: SETTINGS.replyTo };
+  var options = { htmlBody: welcomeHtml(name, type, intro), name: SETTINGS.fromName, replyTo: SETTINGS.replyTo };
   // Send as the chosen address when this account is allowed to; otherwise from the account's own address.
   var allowed = GmailApp.getAliases().map(function (a) { return a.toLowerCase(); });
   var useAlias = allowed.indexOf(SETTINGS.fromAddress.toLowerCase()) !== -1;
@@ -118,12 +167,14 @@ function sendWelcome(email, name, type) {
   return useAlias ? 'Sent' : 'Sent from the account address (' + SETTINGS.fromAddress + ' is not set up to send as)';
 }
 
-// The email itself. Built from tables with the styling written on each piece, because that is what
+// The email itself. Headlines use the site's Cormorant Garamond where the mail app can load it (Apple Mail)
+// and Georgia where it cannot (Gmail). Built from tables with the styling written on each piece, because that is what
 // Gmail, Apple Mail and Outlook all display the same way.
-function welcomeHtml(name, type) {
+function welcomeHtml(name, type, intro) {
   var c = SETTINGS[type];
+  intro = intro || c.intro;
   var BLACK = '#0a0908', GOLD = '#ac967e', IVORY = '#f5f1ea', SOFT = '#cbc3b7', MUTED = '#8f877b', LINE = '#2b2621', FRAME = '#4a4036';
-  var SERIF = "'Playfair Display',Georgia,'Times New Roman',serif", SANS = "Helvetica,Arial,sans-serif";
+  var SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif", SANS = "Helvetica,Arial,sans-serif";
   var pic = SETTINGS.pictures, link = SETTINGS.siteUrl;
   function row(pad, inner, extra) {
     return '<tr><td class="wl-pad" align="center" style="padding:' + pad + ';' + (extra || '') + '">' + inner + '</td></tr>';
@@ -143,14 +194,14 @@ function welcomeHtml(name, type) {
 
   var perks = c.perks.map(function (k, i) {
     return '<tr><td align="center" style="padding:22px 6px;border-top:1px solid ' + LINE + ';' + (i === c.perks.length - 1 ? 'border-bottom:1px solid ' + LINE + ';' : '') + '">' +
-      '<div style="font-family:' + SERIF + ';font-size:21px;line-height:1.25;color:' + IVORY + ';">' + esc(k[0]) + '</div>' +
+      '<div style="font-family:' + SERIF + ';font-size:23px;line-height:1.25;color:' + IVORY + ';">' + esc(k[0]) + '</div>' +
       '<div style="padding-top:7px;font-family:' + SANS + ';font-size:14px;line-height:1.6;color:' + SOFT + ';">' + esc(k[1]) + '</div></td></tr>';
   }).join('');
 
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">' +
-    '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">' +
     '<style>@media (max-width:520px){.wl-pad{padding-left:20px!important;padding-right:20px!important}.wl-h{font-size:33px!important}.wl-out{padding:14px 8px 30px!important}}</style>' +
     '</head><body style="margin:0;padding:0;background:' + BLACK + ';">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">' + esc(c.preview) + '</div>' +
@@ -172,7 +223,7 @@ function welcomeHtml(name, type) {
       (name ? '<br><span style="color:' + GOLD + ';">' + esc(name) + '.</span>' : '') + '</h1>') +
 
     row('24px 58px 0',
-      '<p style="margin:0;font-family:' + SANS + ';font-size:16px;line-height:1.7;color:' + SOFT + ';">' + esc(c.intro) + '</p>') +
+      '<p style="margin:0;font-family:' + SANS + ';font-size:16px;line-height:1.7;color:' + SOFT + ';">' + esc(intro) + '</p>') +
 
     lists +
 

@@ -632,31 +632,46 @@
     // Once there are lists from Instagram, they are the picture beside the sign-up: a deck of the latest
     // covers that turns over by itself. Any card opens its list. Without lists, the three pictures above stand in.
     var deckLists = [];
-    shownPosts(ctx, data).forEach(function (po, i) { if ((po.slides || []).length > 1 && deckLists.length < 5) deckLists.push({ po: po, i: i }); });
+    var deckPosts = shownPosts(ctx, data);
+    // The newest reel with a clip leads, playing silently; the lists follow.
+    deckPosts.forEach(function (po, i) { if (po.video && !deckLists.length) deckLists.push({ po: po, i: i, reel: true }); });
+    deckPosts.forEach(function (po, i) { if ((po.slides || []).length > 1 && deckLists.length < 5) deckLists.push({ po: po, i: i }); });
     var visual = trio;
     if (deckLists.length >= 2) {
-      var firstText = postText(deckLists[0].po);
+      var firstDeck = deckLists[0], firstText = postText(firstDeck.po);
       visual = '<div class="jn-deck" data-deck><div class="jn-deck-cards">' + deckLists.map(function (d, k) {
         var t = postText(d.po), n = deckLists.length;
         var pos = k === 0 ? 0 : k === 1 ? 1 : k === n - 1 ? 2 : 9;
-        return '<a class="jn-deck-card" style="--k:' + k + '" href="' + esc(d.po.permalink) + '" data-list="' + d.i + '" data-pos="' + pos + '" data-title="' + esc(t.head) + '" data-count="' + d.po.slides.length + '">' +
-          '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '"></a>';
+        return '<a class="jn-deck-card' + (d.reel ? ' jn-deck-reel' : '') + '" style="--k:' + k + '" href="' + esc(d.po.permalink) + '"' +
+          (d.reel ? ' data-reel' : ' data-list="' + d.i + '" data-count="' + d.po.slides.length + '"') +
+          ' data-pos="' + pos + '" data-title="' + esc(t.head) + '">' +
+          '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '">' +
+          (d.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(d.po.video) + '" aria-hidden="true"></video>' : '') + '</a>';
       }).join('') + '</div>' +
         '<div class="jn-deck-ticks" aria-hidden="true">' + deckLists.map(function (d, k) { return '<i' + (k === 0 ? ' class="is-on"' : '') + '></i>'; }).join('') + '</div>' +
         '<p class="jn-deck-cap"><span class="jn-deck-kicker">' + esc(f.deckLabel) + '</span>' +
         '<strong data-deck-title>' + esc(firstText.head) + '</strong>' +
-        '<a class="jn-deck-link" href="' + esc(deckLists[0].po.permalink) + '" data-list="' + deckLists[0].i + '" data-deck-link>See the list<span class="sr">: </span><span class="jn-deck-count" data-deck-count>' + deckLists[0].po.slides.length + ' slides</span></a></p></div>';
+        '<a class="jn-deck-link" href="' + esc(firstDeck.po.permalink) + '" data-list="' + (firstDeck.reel ? -1 : firstDeck.i) + '" data-deck-link>' +
+        '<span data-deck-verb>' + (firstDeck.reel ? 'Watch on Instagram' : 'See the list') + '</span>' +
+        '<span class="jn-deck-count" data-deck-count>' + (firstDeck.reel ? '' : firstDeck.po.slides.length + ' slides') + '</span></a></p></div>';
     }
 
+    // The founding offer: who it is for, how many places are left (filled in from the sign-up sheet), what they get.
+    var o = f.offer;
+    var offer = !o ? '' : '<div class="jn-offer" data-offer data-limit="' + o.limit + '" data-left="' + esc(o.left) + '" data-full="' + esc(o.full) + '">' +
+      '<p class="jn-offer-top"><span class="jn-offer-label">' + esc(o.label) + '</span><span class="jn-offer-left" data-offer-left hidden></span></p>' +
+      '<span class="jn-offer-bar" aria-hidden="true"><i data-offer-bar></i></span>' +
+      '<p class="jn-offer-text" data-offer-text>' + esc(o.text) + '</p></div>';
     var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
-      '<fieldset class="jn-seg"><legend class="sr">What would you like?</legend>' + choice('founding', true) + choice('news', false) + '</fieldset>' +
+      '<input type="hidden" name="type" value="founding">' + offer +
       '<div class="jn-fields">' +
       '<label class="jn-field"><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
       '<label class="jn-field"><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
       '</div>' + honeypot() +
-      '<button class="btn btn-fill jn-submit" type="submit" data-signup-button>' + esc(c.founding.button) + '</button>' +
+      '<button class="btn btn-fill jn-submit" type="submit" data-signup-button data-full-label="' + esc(c.news.button) + '">' + esc(c.founding.button) + '</button>' +
       '<p class="form-msg" role="alert"></p>' +
-      '<p class="jn-free">' + esc(f.freeLine) + '</p>' +
+      '<p class="jn-under"><span class="jn-free">' + esc(f.freeLine) + '</span>' +
+      '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button></p>' +
       '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
       '</form>' +
       '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
@@ -665,9 +680,10 @@
       '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
       '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
 
-    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line' + (i ? ' jn-h1-second' : '') + '" style="--l:' + i + '"><span>' + esc(l) + '</span></span>'; }).join(' ') + '</h1>';
+    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line' + (i === f.headline.length - 1 ? ' jn-h1-second' : '') + '" style="--l:' + i + '"><span>' + esc(l) + '</span></span>'; }).join(' ') + '</h1>';
     var tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    var points = '<ul class="jn-points">' + f.points.map(function (pt) {
+    // One sentence under the headline says what the three things are. (A ticked list of points is the older form.)
+    var points = f.lede ? '<p class="jn-lede jn-points">' + esc(f.lede) + '</p>' : '<ul class="jn-points">' + f.points.map(function (pt) {
       return '<li' + (pt.founding ? ' data-founding-only' : '') + '>' + tick + '<span>' + esc(pt.text) + '</span></li>';
     }).join('') + '</ul>';
 
@@ -1109,6 +1125,7 @@
         var email = form.elements.email, name = form.elements.name;
         var typeEl = form.querySelector('input[name="type"]:checked') || form.elements.type;
         var type = typeEl && typeEl.value === 'founding' ? 'founding' : 'news';
+        if (e.submitter && e.submitter.hasAttribute('data-type-alt')) type = 'news';
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) {
           msg.textContent = 'Enter your email address, for example name@example.com.';
           email.focus();
@@ -1152,13 +1169,33 @@
     var fullForm = rootEl.querySelector('[data-signup-full]');
     if (fullForm) {
       var nameIn = fullForm.elements.name, submit = fullForm.querySelector('[data-signup-button]');
-      each('input[name="type"]', function (radio) {
-        radio.addEventListener('change', function () {
-          if (!radio.checked) return;
-          submit.textContent = radio.getAttribute('data-button');
-          each('[data-founding-only]', function (li) { li.classList.toggle('is-off', radio.value === 'news'); });
-        });
-      }, fullForm);
+      // Founding places: the sign-up sheet says how many have gone. Until it answers, the offer simply names the limit.
+      var offerEl = fullForm.querySelector('[data-offer]');
+      if (offerEl && live) {
+        var limit = +offerEl.getAttribute('data-limit');
+        var showPlaces = function (taken) {
+          var left = Math.max(0, limit - taken), leftEl = offerEl.querySelector('[data-offer-left]');
+          offerEl.querySelector('[data-offer-bar]').style.transform = 'scaleX(' + Math.min(1, Math.max(taken / limit, taken ? 0.015 : 0)).toFixed(3) + ')';
+          leftEl.hidden = false;
+          if (left > 0) { leftEl.textContent = offerEl.getAttribute('data-left').replace('{n}', left); return; }
+          // All gone: the page carries on as a plain sign-up for the list.
+          leftEl.textContent = 'All taken';
+          offerEl.classList.add('is-full');
+          offerEl.querySelector('[data-offer-text]').textContent = offerEl.getAttribute('data-full');
+          fullForm.elements.type.value = 'news';
+          submit.textContent = submit.getAttribute('data-full-label');
+          each('[data-type-alt]', function (b) { b.hidden = true; }, fullForm);
+          each('[data-join-jump]', function (b) { b.textContent = submit.getAttribute('data-full-label'); });
+        };
+        var seen = null;
+        try { seen = JSON.parse(sessionStorage.getItem('wl-places') || 'null'); } catch (err) {}
+        if (seen && Date.now() - seen.at < 120000) showPlaces(seen.n);
+        else fetch(endpoint).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || typeof d.founding !== 'number') return;
+          try { sessionStorage.setItem('wl-places', JSON.stringify({ n: d.founding, at: Date.now() })); } catch (err) {}
+          showPlaces(d.founding);
+        }).catch(function () {});
+      }
 
       // The deck of lists turns to the next cover every few seconds, and waits while someone is on it.
       var deck = rootEl.querySelector('[data-deck]');
@@ -1167,6 +1204,11 @@
         var cards = [].slice.call(deck.querySelectorAll('.jn-deck-card')), front = 0, held = false;
         var capTitle = deck.querySelector('[data-deck-title]'), capLink = deck.querySelector('[data-deck-link]'), capCount = deck.querySelector('[data-deck-count]');
         var ticks = [].slice.call(deck.querySelectorAll('.jn-deck-ticks i'));
+        var capVerb = deck.querySelector('[data-deck-verb]'), dwell = 4200, waited = 0;
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        [].forEach.call(deck.querySelectorAll('video'), function (v) {
+          v.addEventListener('playing', function () { v.classList.add('is-playing'); });
+        });
         // Two soft layers behind the page take turns showing the front cover, so the light changes with the list.
         var amb = [].slice.call(rootEl.querySelectorAll('.jn-ambient-deck [data-amb]')), ambOn = 0;
         var light = function (src) {
@@ -1185,10 +1227,23 @@
             card.tabIndex = rel === 0 ? 0 : -1;
           });
           var top = cards[front];
+          var isReel = top.hasAttribute('data-reel');
           capTitle.textContent = top.getAttribute('data-title');
-          capCount.textContent = top.getAttribute('data-count') + ' slides';
-          capLink.setAttribute('data-list', top.getAttribute('data-list'));
+          capVerb.textContent = isReel ? 'Watch on Instagram' : 'See the list';
+          capCount.textContent = isReel ? '' : top.getAttribute('data-count') + ' slides';
+          capLink.setAttribute('data-list', isReel ? -1 : top.getAttribute('data-list'));
           capLink.href = top.href;
+          // A reel plays, silently, only while it is the card in front.
+          cards.forEach(function (card) {
+            var v = card.querySelector('video');
+            if (!v) return;
+            if (card === top && !still) {
+              if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+              var playing = v.play();
+              if (playing && playing.catch) playing.catch(function () {});
+            } else { v.pause(); }
+          });
+          dwell = isReel ? 9000 : 4200; waited = 0;
           ticks.forEach(function (t, k) { t.classList.toggle('is-on', k === front); });
           light(top.querySelector('img').getAttribute('src'));
         };
@@ -1202,14 +1257,16 @@
         deck.addEventListener('pointerleave', function () { held = false; });
         deck.addEventListener('focusin', function () { held = true; });
         deck.addEventListener('focusout', function () { held = false; });
-        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        lay();
         if (!still && cards.length > 1) {
+          // Counts time only while the deck is free to turn, so a held deck picks up where it left off.
           WL_DECK = window.setInterval(function () {
             if (!document.body.contains(deck)) { window.clearInterval(WL_DECK); WL_DECK = 0; return; }
             var v = rootEl.querySelector('[data-viewer]');
             if (held || document.hidden || (v && v.open)) return;
-            front = (front + 1) % cards.length; lay();
-          }, 4200);
+            waited += 300;
+            if (waited >= dwell) { front = (front + 1) % cards.length; lay(); }
+          }, 300);
         }
       }
 

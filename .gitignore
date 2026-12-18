@@ -1,3 +1,7 @@
 source/preview/
 node_modules/
 .DS_Store
+# Reel clips are made fresh by the hourly job and never kept in the repository
+source/assets/video/ig-*
+video/ig-*
+docs/video/ig-*

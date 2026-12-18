@@ -14,6 +14,11 @@ const data = { site: read('site.json'), places: read('places.json'), guides: rea
 // Instagram posts are optional. They are pulled in by source/instagram.js.
 const igFile = path.join(root, 'content', 'instagram.json');
 data.instagram = fs.existsSync(igFile) ? JSON.parse(fs.readFileSync(igFile, 'utf8')) : { sample: false, posts: [] };
+// Reel clips are fetched fresh by the hourly job and are not kept in the repository, so a build made
+// anywhere else has none. A reel without its clip simply shows its cover picture.
+(data.instagram.posts || []).forEach((po) => {
+  if (po.video && !fs.existsSync(path.join(root, 'assets/video', po.video))) delete po.video;
+});
 const previewData = Object.assign({}, data, { instagram: JSON.parse(fs.readFileSync(path.join(root, 'content', 'instagram.sample.json'), 'utf8')) });
 const SITE = data.site.url;
 

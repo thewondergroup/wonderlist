@@ -127,27 +127,31 @@
         "label": "Founding member",
         "button": "Become a founding member",
         "done": "You are a founding member",
-        "doneText": "We will email you before the launch is announced anywhere else, and invite you into the new app first."
+        "doneText": "Your welcome email is on its way. We will write again before launch with your Gold Card and prize draw details."
       },
       "news": {
-        "label": "News only",
-        "button": "Send me the news",
+        "label": "Or just send me the news",
+        "button": "Join the list",
         "done": "You are on the list",
-        "doneText": "We will email you the launch date and the best new places as we add them."
+        "doneText": "Your welcome email is on its way. We will send you the best new places as we find them, and the launch date."
       }
     },
     "faq": [
       {
         "q": "What will you send me?",
-        "a": "Restaurant news, discounts and perks from The Wonder List, by email. You can unsubscribe from any email."
+        "a": "Restaurant news, new openings, hidden gems, discounts and perks from The Wonder List, by email. You can unsubscribe from any email."
       },
       {
         "q": "What does a founding member get?",
-        "a": "Everything on the list, plus an invitation into the new Wonder List app before it opens to everyone."
+        "a": "The first 500 founding members are invited into the new Wonder List app before it opens to everyone, get the Gold Card free to start, and are entered into the first monthly prize draw. We will confirm the details by email before launch."
+      },
+      {
+        "q": "What is the Gold Card?",
+        "a": "The app’s paid membership. Gold Card members get special access, perks including discounts, and the chance to win monthly gifts, from meals to holidays."
       },
       {
         "q": "Does it cost anything?",
-        "a": "No. Putting your name down is free and commits you to nothing. Gold Card membership is paid, and you can decide on that when the app opens."
+        "a": "No. Putting your name down is free and commits you to nothing. The Gold Card is a paid membership: founding members get it free to start, and only pay if they choose to carry on."
       },
       {
         "q": "What is The Wonder List?",
@@ -166,30 +170,33 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "Sign up to The Wonder List for restaurant news, discounts and perks, and be first into the new app.",
+    "summary": "Sign up to The Wonder List for restaurant news, hidden gems and perks. The first 500 founding members are first into the new app, get the Gold Card free to start, and a place in the first prize draw.",
     "headline": [
-      "Restaurant news, discounts and perks.",
+      "Restaurant news.",
+      "Hidden gems. Perks.",
       "Before anyone else."
     ],
     "points": [
       {
-        "text": "New lists like these, straight to your inbox"
+        "text": "New openings and restaurant news, first"
       },
       {
-        "text": "Discounts and perks at restaurants, bars and hotels"
+        "text": "Hidden gems most people walk straight past"
       },
       {
-        "text": "First into the new Wonder List app",
-        "founding": true
-      },
-      {
-        "text": "Free to join, with no card and no charges"
+        "text": "Perks and discounts at restaurants, bars and hotels"
       }
     ],
     "postsTitle": "The latest lists",
     "club": {
       "text": "The Wonder List is a luxury lifestyle members’ club for those looking to discover the wondrous world around them.",
-      "lines": ["The finest restaurants", "The most exclusive bars", "The most luxurious hotels", "The wildest parties", "The hidden gems"],
+      "lines": [
+        "The finest restaurants",
+        "The most exclusive bars",
+        "The most luxurious hotels",
+        "The wildest parties",
+        "The hidden gems"
+      ],
       "close": "The very best of everything, all around you."
     },
     "shots": {
@@ -224,7 +231,15 @@
       "text": "It is free. Every new list lands in your inbox, with discounts and perks."
     },
     "deckLabel": "The latest lists",
-    "freeLine": "Free to join. No card details, no charges."
+    "freeLine": "Free to join. No card details, no charges.",
+    "offer": {
+      "limit": 500,
+      "label": "The first 500 founding members",
+      "left": "{n} places left",
+      "text": "First into the app, the Gold Card free to start, and a place in the first prize draw.",
+      "full": "All 500 founding places have gone. You can still join the list for restaurant news, hidden gems and perks."
+    },
+    "lede": "New openings before the booking lines go live, the places most people walk straight past, and perks at restaurants, bars and hotels."
   },
   "showSamples": true
 }

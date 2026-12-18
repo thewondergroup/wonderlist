@@ -45,6 +45,11 @@ jobs:
         with:
           node-version: 20
 
+      # ffmpeg trims each reel to a short silent clip. If it cannot be installed, reels just show their cover picture.
+      - name: Make sure ffmpeg is there for the reel clips
+        if: steps.check.outputs.ready == 'true'
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) || echo "::warning::ffmpeg could not be installed."
+
       - name: Pull the latest Instagram posts
         if: steps.check.outputs.ready == 'true'
         env:

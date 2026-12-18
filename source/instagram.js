@@ -22,16 +22,26 @@
    Either way the account has to be a professional (business or creator) account.
    .github/workflows/instagram.yml runs this every hour and publishes the result.
 
+   The newest reels also get a short silent clip (source/assets/video/ig-<id>.mp4) so the page can play
+   them. Clips are made fresh on every run and are not kept in the repository. With ffmpeg installed a
+   clip is the reel's first seconds, made small; without it, only reels that are already small are used.
+   Instagram does not hand over the video for some reels (those with licensed music, for one): they
+   show their cover picture instead.
+
    A carousel post becomes a list: all its slides are saved, and its tile opens them on the page.
    Each tile uses the caption: its first line is the heading, the second line the text under it.
    Start a carousel's caption with the name of the list and it reads well on the page. */
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const root = __dirname;
 const token = process.env.IG_TOKEN;
 const HOW_MANY = 9;
 const MAX_SLIDES = 10;
+const MAX_CLIPS = 2;        // how many of the newest reels get a clip
+const CLIP_SECONDS = 12;    // how much of each reel the page plays
+const CLIP_MAX_MB = 80;     // bigger downloads than this are left alone
 const viaFacebook = !!process.env.IG_USER_ID || !/^IG/.test(token || '');
 const API = viaFacebook ? 'https://graph.facebook.com' : 'https://graph.instagram.com';
 
@@ -97,7 +107,32 @@ async function main() {
     return file;
   }
 
+  // A short silent clip of a reel, for the page to play. Returns the file name, or null when there is no video to use.
+  const vidDir = path.join(root, 'assets/video');
+  async function clip(m) {
+    if (m.media_type !== 'VIDEO' || !m.media_url) return null;
+    const file = 'ig-' + String(m.id).replace(/[^0-9a-z]/gi, '') + '.mp4';
+    const out = path.join(vidDir, file);
+    if (fs.existsSync(out)) return file;
+    const res = await fetch(m.media_url);
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > CLIP_MAX_MB * 1e6) return null;
+    fs.mkdirSync(vidDir, { recursive: true });
+    const raw = out + '.download';
+    fs.writeFileSync(raw, buf);
+    const made = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-t', String(CLIP_SECONDS), '-an',
+      '-vf', 'scale=720:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-f', 'mp4', out]);
+    if (made.status === 0 && fs.existsSync(out) && fs.statSync(out).size > 10000) { fs.rmSync(raw); return file; }
+    // No ffmpeg, or it could not read the file: use the reel as it came, but only when it is small enough for a web page.
+    fs.rmSync(out, { force: true });
+    if (buf.length > 9e6) { fs.rmSync(raw); return null; }
+    fs.renameSync(raw, out);
+    return file;
+  }
+
   const posts = [];
+  let clips = 0;
   for (const m of media.data || []) {
     if (posts.length >= HOW_MANY) break;
     if (!m.permalink) continue;
@@ -114,6 +149,10 @@ async function main() {
     } else {
       post.image = await save(m);
       if (!post.image) continue;
+      if (clips < MAX_CLIPS) {
+        const video = await clip(m).catch(() => null);
+        if (video) { post.video = video; clips += 1; }
+      }
     }
     posts.push(post);
   }
@@ -122,6 +161,9 @@ async function main() {
   // Clear out pictures from posts that have dropped off the end.
   const keep = new Set(posts.flatMap((p) => [p.image].concat(p.slides || [])));
   fs.readdirSync(imgDir).filter((f) => /^ig-.*\.jpg$/.test(f) && !keep.has(f)).forEach((f) => fs.rmSync(path.join(imgDir, f)));
+  const keepClips = new Set(posts.map((p) => p.video).filter(Boolean));
+  if (fs.existsSync(vidDir)) fs.readdirSync(vidDir).filter((f) => /^ig-/.test(f) && !keepClips.has(f)).forEach((f) => fs.rmSync(path.join(vidDir, f)));
+  console.log(`Reel clips: ${keepClips.size}.`);
 
   // Nothing new since the last run: leave the file alone, so nothing changes in the repository.
   const file = path.join(root, 'content/instagram.json');

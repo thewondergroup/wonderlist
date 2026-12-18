@@ -1208,3 +1208,50 @@ section > .wrap > .occasion-row:first-child { border-top: 1px solid var(--line);
   .jn-faq summary { font-size: 23px; }
   .jn-club-lines li { font-size: clamp(32px, 9.6vw, 48px); }
 }
+
+/* ---------- Sign-up page: the founding offer, and a reel in the deck ----------
+   The offer sits in a gold-ruled box above the fields: who it is for, how many places are left, what they get.
+   The thin line under its heading fills as places go. One gold button; the plain sign-up is a quiet link beside the free line. */
+.jn-offer { margin-bottom: 6px; padding: 15px 18px 16px; border: 1px solid rgba(172,150,126,0.5); background: rgba(172,150,126,0.07); }
+.jn-offer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+.jn-offer-label { font-size: 11.5px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.jn-offer-left { font-size: 13.5px; font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--text); animation: jn-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.jn-offer-bar { display: block; height: 1px; margin: 11px 0 12px; background: rgba(245,241,234,0.16); }
+.jn-offer-bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s; }
+.jn-offer-text { font-family: var(--display); font-weight: 500; font-size: 23px; line-height: 1.2; color: var(--text); text-wrap: balance; }
+.jn-offer.is-full .jn-offer-label, .jn-offer.is-full .jn-offer-left { color: var(--muted); }
+.jn-offer.is-full .jn-offer-text { font-size: 20px; color: rgba(245,241,234,0.86); }
+.jn-under { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin-top: 4px; }
+.jn-under .jn-free { margin: 0; text-align: left; }
+.jn-alt { padding: 0 0 2px; border: 0; border-bottom: 1px solid var(--gold); border-radius: 0; background: none; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; transition: color 0.25s; }
+.jn-alt:hover { color: var(--gold); }
+.jn-small { text-align: left; }
+.jn-points { margin: 22px 0 24px; }
+
+/* A reel in the deck: its cover shows until the clip is playing, then the clip fades in over it */
+.jn-deck-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.6s ease; }
+.jn-deck-card video.is-playing { opacity: 1; }
+.jn-deck-card:not([data-pos="0"]) video { opacity: 0; }
+.jn-deck-count:empty { display: none; }
+
+@media (max-width: 900px) {
+  .jn-offer { padding: 14px 15px 15px; }
+  .jn-offer-label { font-size: 10.5px; letter-spacing: 0.16em; }
+  .jn-offer-text { font-size: 21px; }
+  .jn-under { flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+  .jn-under .jn-free { text-align: center; }
+  .jn-small { text-align: center; }
+  .jn-pitch > .jn-points { margin: 4px 0 22px; }
+}
+
+/* The sentence under the headline */
+.jn-lede.jn-points { display: block; max-width: 33em; margin: 20px 0 24px; font-size: 18.5px; line-height: 1.5; color: rgba(245,241,234,0.86); text-wrap: pretty; }
+.jn-pitch h1 { font-size: clamp(44px, 4.5vw, 65px); }
+.jn-hero { padding-top: 118px; padding-bottom: 60px; }
+.jn-eyebrow { margin-bottom: 18px; }
+@media (max-width: 900px) {
+  .jn-hero { padding-top: 100px; padding-bottom: 48px; }
+  .jn-pitch > h1 { font-size: clamp(38px, 11.4vw, 56px); }
+  .jn-pitch > .jn-lede.jn-points { margin: 6px 0 22px; font-size: 17.5px; }
+  .jn-eyebrow { margin-bottom: 14px; }
+}

@@ -77,3 +77,18 @@ While `"indexable"` is `false` in `source/content/site.json`, every page except 
 The venue descriptions, perks and practical details are sample content, and so are three of the venues. Replace them with real, agreed content first. The footer note comes from `sampleNotice` in `source/content/site.json`.
 
 The sign-up forms are not connected to a list yet (see The sign-up page), and there is no privacy notice to link to. The founding member wording is a draft.
+
+## The founding offer and the 500 places
+
+The offer shown above the sign-up fields is in `source/content/site.json` under `founding.offer` (the limit, the
+wording, and what the page says once the places have gone). The sign-up sheet script enforces the same limit
+(`foundingLimit` in `source/signup/google-sheet.gs`) and tells the page how many places have gone, so the page can
+show how many are left. If the script does not answer, the page still names the limit and the form still works.
+Change the limit in both places.
+
+## Reels
+
+The hourly job saves a short silent clip of the two newest reels (first 12 seconds, made small with ffmpeg) and the
+newest one leads the deck at the top of the sign-up page. Clips are made fresh on each run and are not kept in the
+repository, so a build made on your own machine shows the reel's cover picture instead. Instagram does not hand over
+the video for some reels (those with licensed music, for one); those show their cover too.
