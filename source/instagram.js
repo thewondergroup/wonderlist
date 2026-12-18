@@ -7,17 +7,17 @@
 
      IG_TOKEN=your-token node source/instagram.js && node source/build.js
 
-   Two kinds of token work. Keep either one out of the repository.
+   Two kinds of token work, and the script tells them apart by itself. Keep either one out of the repository.
 
-   a) An Instagram token: from a Meta app set up for "Instagram API with Instagram Login" with the
-      instagram_business_basic permission. It lasts 60 days; refresh it before then or the posts
-      stop updating.
+   a) A system user token (it starts "EAA"). This is what Meta's app dashboard gives apps made since
+      late 2026, under Instagram API > API setup with Unified login. It does not expire. The script
+      reads through graph.facebook.com and finds the Instagram account the token was given.
+      Set IG_USER_ID only if the token can see several accounts and it picks the wrong one.
+
+   b) An Instagram token (it starts "IG"), from older apps set up for "Instagram API with Instagram
+      Login". It lasts 60 days; refresh it before then or the posts stop updating.
 
         IG_TOKEN=your-token node source/instagram.js --refresh     prints a fresh 60-day token
-
-   b) A Facebook Page or system user token, for an Instagram account linked to a Facebook Page.
-      Set IG_USER_ID to the Instagram account's ID as well, and the script reads through
-      graph.facebook.com instead. These tokens can be made without an expiry date.
 
    Either way the account has to be a professional (business or creator) account.
    .github/workflows/instagram.yml runs this every hour and publishes the result.
@@ -32,7 +32,7 @@ const root = __dirname;
 const token = process.env.IG_TOKEN;
 const HOW_MANY = 9;
 const MAX_SLIDES = 10;
-const viaFacebook = !!process.env.IG_USER_ID;
+const viaFacebook = !!process.env.IG_USER_ID || !/^IG/.test(token || '');
 const API = viaFacebook ? 'https://graph.facebook.com' : 'https://graph.instagram.com';
 
 async function get(url) {
@@ -42,10 +42,35 @@ async function get(url) {
   return body;
 }
 
+// Which Instagram account to read, and its name.
+async function account(q) {
+  if (!viaFacebook) return get(`${API}/me?fields=user_id,username&${q}`);
+  if (process.env.IG_USER_ID) {
+    return Object.assign({ user_id: process.env.IG_USER_ID }, await get(`${API}/${process.env.IG_USER_ID}?fields=username&${q}`));
+  }
+  // A system user token: the accounts it was given. Failing that, accounts linked to its Facebook Pages.
+  let found = [];
+  try {
+    found = ((await get(`${API}/me/assigned_instagram_accounts?fields=id,username&${q}`)).data || []);
+  } catch (e) { /* fall through to Pages */ }
+  if (!found.length) {
+    const pages = (await get(`${API}/me/accounts?fields=instagram_business_account{id,username}&${q}`)).data || [];
+    found = pages.map((p) => p.instagram_business_account).filter(Boolean);
+  }
+  if (!found.length) throw new Error('This token cannot see any Instagram account. Check the account was added when the token was made.');
+  const wanted = JSON.parse(fs.readFileSync(path.join(root, 'content/site.json'), 'utf8')).instagram;
+  const pick = found.find((a) => a.username === wanted) || found[0];
+  return { user_id: pick.id, username: pick.username };
+}
+
 async function main() {
   if (!token) { console.error('Set IG_TOKEN to the Instagram access token first.'); process.exit(1); }
   const q = 'access_token=' + encodeURIComponent(token);
 
+  if (process.argv.includes('--refresh') && viaFacebook) {
+    console.error('This kind of token does not expire, so there is nothing to refresh.');
+    return;
+  }
   if (process.argv.includes('--refresh')) {
     const fresh = await get(`${API}/refresh_access_token?grant_type=ig_refresh_token&${q}`);
     console.log(fresh.access_token);
@@ -53,9 +78,7 @@ async function main() {
     return;
   }
 
-  const me = viaFacebook
-    ? Object.assign({ user_id: process.env.IG_USER_ID }, await get(`${API}/${process.env.IG_USER_ID}?fields=username&${q}`))
-    : await get(`${API}/me?fields=user_id,username&${q}`);
+  const me = await account(q);
   const fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}';
   const media = await get(`${API}/${me.user_id}/media?fields=${fields}&limit=${HOW_MANY * 2}&${q}`);
 

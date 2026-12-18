@@ -2,8 +2,7 @@
 # Every hour (and whenever the site is pushed) it pulls the latest posts, rebuilds the site and publishes it.
 #
 # One-time setup:
-#   1. Repository Settings > Secrets and variables > Actions: add IG_TOKEN (the Instagram access token).
-#      If the token is a Facebook Page or system user token, also add IG_USER_ID (the Instagram account's ID).
+#   1. Repository Settings > Secrets and variables > Actions: add IG_TOKEN (the access token from Meta).
 #   2. Repository Settings > Pages > Source: choose "GitHub Actions".
 # Until the token is saved this job does nothing, and the site publishes from the branch as before.
 name: Update Instagram and publish
