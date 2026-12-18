@@ -158,7 +158,7 @@
         "a": "A guide and booking app for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. Gold Card members get special access, perks and discounts. The rest we are saving for launch."
       }
     ],
-    "eyebrow": "The Wonder List app is launching",
+    "eyebrow": "",
     "strip": [
       "scallop.jpg",
       "terrace-arches.jpg",
@@ -223,12 +223,12 @@
     "freeLine": "Free to join. No card details, no charges.",
     "offer": {
       "limit": 500,
-      "label": "The first 500 founding members",
-      "left": "{n} places left",
-      "text": "First into the app, the Gold Card free to start, and the chance to win prizes just for being early.",
+      "label": "For the first 500 founding members:",
+      "left": "{n} of 500 places left",
+      "text": "first into the app, the Gold Card free to start, and the chance to win prizes.",
       "full": "All 500 founding places have gone. You can still join the list for restaurant news, hidden gems and perks."
     },
-    "lede": "A new app for finding and booking the best places to eat, drink and stay. Until it launches, the news, hidden gems and perks come to you by email.",
+    "lede": "A new app for finding and booking the best places to eat, drink and stay. Until it launches, the best of it comes to you by email.",
     "app": {
       "label": "The app",
       "title": "One app for the best places to eat, drink and stay.",

@@ -637,31 +637,31 @@
     deckPosts.forEach(function (po, i) { if (po.video && !deckLists.length) deckLists.push({ po: po, i: i, reel: true }); });
     deckPosts.forEach(function (po, i) { if ((po.slides || []).length > 1 && deckLists.length < 5) deckLists.push({ po: po, i: i }); });
     var visual = trio;
+    // One cover at a time, with the list of lists beside it like a contents page. Pointing at a title shows its
+    // cover; choosing it opens the list. Left alone, the cover moves on to the next every few seconds.
     if (deckLists.length >= 2) {
-      var firstDeck = deckLists[0], firstText = postText(firstDeck.po);
-      visual = '<div class="jn-deck" data-deck><div class="jn-deck-cards">' + deckLists.map(function (d, k) {
-        var t = postText(d.po), n = deckLists.length;
-        var pos = k === 0 ? 0 : k === 1 ? 1 : k === n - 1 ? 2 : 9;
-        return '<a class="jn-deck-card' + (d.reel ? ' jn-deck-reel' : '') + '" style="--k:' + k + '" href="' + esc(d.po.permalink) + '"' +
-          (d.reel ? ' data-reel' : ' data-list="' + d.i + '" data-count="' + d.po.slides.length + '"') +
-          ' data-pos="' + pos + '" data-title="' + esc(t.head) + '">' +
-          '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '">' +
-          (d.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(d.po.video) + '" aria-hidden="true"></video>' : '') + '</a>';
-      }).join('') + '</div>' +
-        '<div class="jn-deck-ticks" aria-hidden="true">' + deckLists.map(function (d, k) { return '<i' + (k === 0 ? ' class="is-on"' : '') + '></i>'; }).join('') + '</div>' +
-        '<p class="jn-deck-cap"><span class="jn-deck-kicker">' + esc(f.deckLabel) + '</span>' +
-        '<strong data-deck-title>' + esc(firstText.head) + '</strong>' +
-        '<a class="jn-deck-link" href="' + esc(firstDeck.po.permalink) + '" data-list="' + (firstDeck.reel ? -1 : firstDeck.i) + '" data-deck-link>' +
-        '<span data-deck-verb>' + (firstDeck.reel ? 'Watch on Instagram' : 'See the list') + '</span>' +
-        '<span class="jn-deck-count" data-deck-count>' + (firstDeck.reel ? '' : firstDeck.po.slides.length + ' slides') + '</span></a></p></div>';
+      visual = '<div class="jn-issue" data-deck>' +
+        '<ol class="jn-index">' + deckLists.map(function (d, k) {
+          var t = postText(d.po);
+          return '<li' + (k === 0 ? ' class="is-on"' : '') + '><a href="' + esc(d.po.permalink) + '"' + (d.reel ? '' : ' data-list="' + d.i + '"') + ' data-deck-go="' + k + '">' +
+            '<span class="jn-index-n">' + (k + 1) + '</span><span class="jn-index-t">' + esc(clip(t.head, 40)) + '</span>' +
+            '<span class="jn-index-k">' + (d.reel ? 'Reel' : d.po.slides.length + ' slides') + '</span></a></li>';
+        }).join('') + '</ol>' +
+        '<div class="jn-cover">' + deckLists.map(function (d, k) {
+          var t = postText(d.po);
+          return '<a class="jn-cover-card' + (k === 0 ? ' is-on' : '') + '" href="' + esc(d.po.permalink) + '"' + (d.reel ? ' data-reel' : ' data-list="' + d.i + '"') +
+            (k === 0 ? '' : ' tabindex="-1" aria-hidden="true"') + '>' +
+            '<img src="' + ctx.img(d.po.image) + '" alt="' + esc(t.head) + '">' +
+            (d.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(d.po.video) + '" aria-hidden="true"></video>' : '') + '</a>';
+        }).join('') + '</div></div>';
     }
 
-    // The founding offer: who it is for, how many places are left (filled in from the sign-up sheet), what they get.
+    // The founding offer, set as a short note above the fields. The line under it (how many places are left)
+    // is filled in from the sign-up sheet.
     var o = f.offer;
-    var offer = !o ? '' : '<div class="jn-offer" data-offer data-limit="' + o.limit + '" data-left="' + esc(o.left) + '" data-full="' + esc(o.full) + '">' +
-      '<p class="jn-offer-top"><span class="jn-offer-label">' + esc(o.label) + '</span><span class="jn-offer-left" data-offer-left hidden></span></p>' +
-      '<span class="jn-offer-bar" aria-hidden="true"><i data-offer-bar></i></span>' +
-      '<p class="jn-offer-text" data-offer-text>' + esc(o.text) + '</p></div>';
+    var offer = !o ? '' : '<div class="jn-founding" data-offer data-limit="' + o.limit + '" data-left="' + esc(o.left) + '" data-full="' + esc(o.full) + '">' +
+      '<p class="jn-founding-text" data-offer-text><em>' + esc(o.label) + '</em> ' + esc(o.text) + '</p>' +
+      '<p class="jn-founding-left" data-offer-left hidden></p></div>';
     var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
       '<input type="hidden" name="type" value="founding">' + offer +
       '<div class="jn-fields">' +
@@ -680,7 +680,7 @@
       '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
       '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
 
-    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line' + (i === f.headline.length - 1 ? ' jn-h1-second' : '') + '" style="--l:' + i + '"><span>' + esc(l) + '</span></span>'; }).join(' ') + '</h1>';
+    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line">' + esc(l) + '</span>'; }).join(' ') + '</h1>';
     var tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // One sentence under the headline says what the three things are. (A ticked list of points is the older form.)
     var points = f.lede ? '<p class="jn-lede jn-points">' + esc(f.lede) + '</p>' : '<ul class="jn-points">' + f.points.map(function (pt) {
@@ -688,11 +688,9 @@
     }).join('') + '</ul>';
 
     var hero = '<section class="jn-hero">' +
-      '<div class="jn-ambient' + (deckLists.length >= 2 ? ' jn-ambient-deck' : '') + '" aria-hidden="true">' +
-      '<img class="is-on" data-amb src="' + ctx.img(deckLists.length >= 2 ? deckLists[0].po.image : f.image) + '" alt=""><img data-amb alt=""></div>' +
       '<div class="wrap jn-hero-in">' +
       visual +
-      '<div class="jn-pitch"><p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' + headline + points + form + '</div>' +
+      '<div class="jn-pitch">' + (f.eyebrow ? '<p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' : '') + headline + points + form + '</div>' +
       '</div></section>';
 
     // The latest from Instagram. A carousel post is a list: its tile opens the slides right here,
@@ -713,7 +711,7 @@
             (n > 1 ? '<span class="jn-post-count"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="9" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 2.2h7.3c.8 0 1.5.7 1.5 1.5V12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' + n + '<span class="sr"> slides</span></span>' :
               po.type === 'VIDEO' ? '<span class="jn-post-play" aria-hidden="true"></span>' : '') + '</span>' +
             '<span class="jn-post-text"><strong>' + esc(t.head) + '</strong>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '') +
-            '<em>' + (n > 1 ? 'See the list' : po.type === 'VIDEO' ? 'Watch on Instagram' : 'See it on Instagram') + '</em></span></a></div>';
+            '<em>' + (n > 1 ? 'See all ' + n + ' slides' : po.type === 'VIDEO' ? 'Watch on Instagram' : 'See it on Instagram') + '</em></span></a></div>';
         }).join('') + '</div>' +
         (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The latest carousels from @' + esc(s.instagram) + ' will show here once the account is connected.</p></div>' : '') +
         '</section>';
@@ -732,16 +730,16 @@
         '<div class="jn-strip" aria-hidden="true"><div class="jn-strip-run">' + tiles + tiles + '</div></div></section>';
     }
 
-    // What the app is: a heading and a few sentences that stay put on the left, and on the right the things
-    // the app does, each lighting up as it comes up the page. (Without "app" in site.json, the older club lines show.)
+    // What the app is: a heading and a few sentences on the left, and on the right a plain list of what it does.
+    // (Without "app" in site.json, the older club lines show.)
     var app = f.app;
-    var club = app ? '<section class="jn-club jn-app" data-club id="the-app"><div class="wrap jn-app-in">' +
-      '<div class="jn-app-side"><p class="jn-app-label">' + esc(app.label) + '</p><h2>' + esc(app.title) + '</h2>' +
-      app.text.map(function (t) { return '<p class="jn-app-text">' + esc(t) + '</p>'; }).join('') +
-      '<p class="jn-club-act"><button type="button" class="btn btn-fill jn-club-btn" data-join-jump>' + esc(c.founding.button) + '</button></p></div>' +
-      '<ul class="jn-club-lines jn-app-rows">' + app.rows.map(function (r) {
-        return '<li><strong>' + esc(r.title) + '</strong><span>' + esc(r.text) + '</span></li>';
-      }).join('') + '</ul></div></section>' :
+    var club = app ? '<section class="jn-about" id="the-app"><div class="wrap jn-about-in">' +
+      '<div class="jn-about-side"><h2>' + esc(app.title) + '</h2>' +
+      app.text.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
+      '<p class="jn-about-act"><button type="button" class="btn btn-fill jn-club-btn" data-join-jump>' + esc(c.founding.button) + '</button></p></div>' +
+      '<dl class="jn-about-list">' + app.rows.map(function (r) {
+        return '<div><dt>' + esc(r.title) + '</dt><dd>' + esc(r.text) + '</dd></div>';
+      }).join('') + '</dl></div></section>' :
       !f.club ? '' : '<section class="jn-club" data-club><div class="wrap jn-club-in">' +
       '<p class="jn-club-text">' + esc(f.club.text) + '</p>' +
       '<ul class="jn-club-lines">' + f.club.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
@@ -1183,11 +1181,10 @@
         var limit = +offerEl.getAttribute('data-limit');
         var showPlaces = function (taken) {
           var left = Math.max(0, limit - taken), leftEl = offerEl.querySelector('[data-offer-left]');
-          offerEl.querySelector('[data-offer-bar]').style.transform = 'scaleX(' + Math.min(1, Math.max(taken / limit, taken ? 0.015 : 0)).toFixed(3) + ')';
           leftEl.hidden = false;
           if (left > 0) { leftEl.textContent = offerEl.getAttribute('data-left').replace('{n}', left); return; }
           // All gone: the page carries on as a plain sign-up for the list.
-          leftEl.textContent = 'All taken';
+          leftEl.hidden = true;
           offerEl.classList.add('is-full');
           offerEl.querySelector('[data-offer-text]').textContent = offerEl.getAttribute('data-full');
           fullForm.elements.type.value = 'news';
@@ -1205,61 +1202,38 @@
         }).catch(function () {});
       }
 
-      // The deck of lists turns to the next cover every few seconds, and waits while someone is on it.
+      // The cover moves on to the next list every few seconds, and waits while someone is on it.
       var deck = rootEl.querySelector('[data-deck]');
       if (WL_DECK) { window.clearInterval(WL_DECK); WL_DECK = 0; }
       if (deck) {
-        var cards = [].slice.call(deck.querySelectorAll('.jn-deck-card')), front = 0, held = false;
-        var capTitle = deck.querySelector('[data-deck-title]'), capLink = deck.querySelector('[data-deck-link]'), capCount = deck.querySelector('[data-deck-count]');
-        var ticks = [].slice.call(deck.querySelectorAll('.jn-deck-ticks i'));
-        var capVerb = deck.querySelector('[data-deck-verb]'), dwell = 4200, waited = 0;
+        var cards = [].slice.call(deck.querySelectorAll('.jn-cover-card')), rows = [].slice.call(deck.querySelectorAll('.jn-index li'));
+        var front = 0, held = false, dwell = 4200, waited = 0;
         var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         [].forEach.call(deck.querySelectorAll('video'), function (v) {
           v.addEventListener('playing', function () { v.classList.add('is-playing'); });
         });
-        // Two soft layers behind the page take turns showing the front cover, so the light changes with the list.
-        var amb = [].slice.call(rootEl.querySelectorAll('.jn-ambient-deck [data-amb]')), ambOn = 0;
-        var light = function (src) {
-          if (amb.length < 2 || amb[ambOn].getAttribute('src') === src) return;
-          var cur = amb[ambOn], nxt = amb[1 - ambOn], swapped = false;
-          var swap = function () { if (swapped) return; swapped = true; nxt.classList.add('is-on'); cur.classList.remove('is-on'); ambOn = 1 - ambOn; };
-          nxt.onload = swap;
-          nxt.src = src;
-          if (nxt.complete && nxt.naturalWidth) swap();
-        };
         var lay = function () {
-          var n = cards.length;
           cards.forEach(function (card, k) {
-            var rel = (k - front + n) % n;
-            card.setAttribute('data-pos', rel === 0 ? 0 : rel === 1 ? 1 : rel === n - 1 ? 2 : 9);
-            card.tabIndex = rel === 0 ? 0 : -1;
-          });
-          var top = cards[front];
-          var isReel = top.hasAttribute('data-reel');
-          capTitle.textContent = top.getAttribute('data-title');
-          capVerb.textContent = isReel ? 'Watch on Instagram' : 'See the list';
-          capCount.textContent = isReel ? '' : top.getAttribute('data-count') + ' slides';
-          capLink.setAttribute('data-list', isReel ? -1 : top.getAttribute('data-list'));
-          capLink.href = top.href;
-          // A reel plays, silently, only while it is the card in front.
-          cards.forEach(function (card) {
-            var v = card.querySelector('video');
+            var on = k === front, v = card.querySelector('video');
+            card.classList.toggle('is-on', on);
+            card.tabIndex = on ? 0 : -1;
+            if (on) card.removeAttribute('aria-hidden'); else card.setAttribute('aria-hidden', 'true');
+            if (rows[k]) rows[k].classList.toggle('is-on', on);
+            // A reel plays, silently, only while its cover is showing.
             if (!v) return;
-            if (card === top && !still) {
+            if (on && !still) {
               if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
               var playing = v.play();
               if (playing && playing.catch) playing.catch(function () {});
             } else { v.pause(); }
           });
-          dwell = isReel ? 9000 : 4200; waited = 0;
-          ticks.forEach(function (t, k) { t.classList.toggle('is-on', k === front); });
-          light(top.querySelector('img').getAttribute('src'));
+          dwell = cards[front].hasAttribute('data-reel') ? 9000 : 4200; waited = 0;
         };
-        // A card at the back comes to the front when it is picked; the one in front opens its list.
-        cards.forEach(function (card, k) {
-          card.addEventListener('click', function (e) {
-            if (k !== front) { e.preventDefault(); e.stopImmediatePropagation(); front = k; lay(); }
-          }, true);
+        // Pointing at a title, or tabbing to it, shows its cover.
+        rows.forEach(function (row, k) {
+          var show = function () { if (k !== front) { front = k; lay(); } };
+          row.addEventListener('pointerenter', show);
+          row.addEventListener('focusin', show);
         });
         deck.addEventListener('pointerenter', function () { held = true; });
         deck.addEventListener('pointerleave', function () { held = false; });
@@ -1267,7 +1241,7 @@
         deck.addEventListener('focusout', function () { held = false; });
         lay();
         if (!still && cards.length > 1) {
-          // Counts time only while the deck is free to turn, so a held deck picks up where it left off.
+          // Counts time only while the cover is free to change, so a held one picks up where it left off.
           WL_DECK = window.setInterval(function () {
             if (!document.body.contains(deck)) { window.clearInterval(WL_DECK); WL_DECK = 0; return; }
             var v = rootEl.querySelector('[data-viewer]');
@@ -1278,23 +1252,7 @@
         }
       }
 
-      // The deck leans a little towards the pointer and a soft light follows it across the top of the page.
-      var heroEl = rootEl.querySelector('.jn-hero');
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (heroEl && fine && !calm) {
-        heroEl.addEventListener('pointermove', function (e) {
-          var r = heroEl.getBoundingClientRect();
-          heroEl.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-          heroEl.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-          heroEl.style.setProperty('--gx', Math.round(e.clientX - r.left) + 'px');
-          heroEl.style.setProperty('--gy', Math.round(e.clientY - r.top) + 'px');
-          heroEl.classList.add('is-lit');
-        });
-        heroEl.addEventListener('pointerleave', function () {
-          heroEl.style.removeProperty('--px'); heroEl.style.removeProperty('--py'); heroEl.classList.remove('is-lit');
-        });
-      }
 
       // The club's five lines: each lights as it comes up the page, and the newest one is gold.
       if (WL_CLUB) { window.removeEventListener('scroll', WL_CLUB); WL_CLUB = null; }
