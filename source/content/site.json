@@ -143,7 +143,7 @@
       },
       {
         "q": "What does a founding member get?",
-        "a": "Everything on the list, plus three things for the first 500: first access to the new Wonder List app, the Gold Card free to start, and the chance to win prizes. We will confirm the details by email before launch."
+        "a": "All the restaurant news, the hidden gems, and perks and discounts, by email. Then first access to the new Wonder List app, the Gold Card free to start, and the chance to win prizes. We will confirm the details by email before launch."
       },
       {
         "q": "What is the Gold Card?",
@@ -158,7 +158,7 @@
         "a": "A platform for places of quality and style: where to eat, drink and stay, with every place chosen by our editors. It starts with the email and the app follows. Gold Card members get special access, perks and discounts. The rest we are saving for launch."
       }
     ],
-    "eyebrow": "Founding membership is open to the first 500",
+    "eyebrow": "Founding membership is now open",
     "strip": [
       "scallop.jpg",
       "terrace-arches.jpg",
@@ -170,7 +170,7 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Sign up free for all the restaurant news, hidden gems and perks. The first 500 founding members also get first access to the app, the Gold Card free to start and the chance to win prizes.",
+    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Join free for all the restaurant news, hidden gems and perks, first access to the app, the Gold Card free to start and the chance to win prizes.",
     "headline": [
       "Restaurant news.",
       "Hidden gems. Perks.",
@@ -221,12 +221,6 @@
     },
     "deckLabel": "The latest lists",
     "freeLine": "Free to join. No card details, no charges.",
-    "offer": {
-      "limit": 500,
-      "left": "{n} of 500 founding places left",
-      "full": "All 500 founding places have gone",
-      "fullTitle": "Founding places have all gone"
-    },
     "lede": "The Wonder List is the new platform for the best places to eat, drink and stay. It starts in your inbox, and the app follows.",
     "app": {
       "label": "The platform",
@@ -260,7 +254,7 @@
     },
     "gets": [
       {
-        "title": "Everyone gets",
+        "title": "",
         "items": [
           "All the restaurant news",
           "The hidden gems",
@@ -268,8 +262,7 @@
         ]
       },
       {
-        "title": "The first 500 also get",
-        "founding": true,
+        "title": "",
         "items": [
           "First access to the app",
           "The Gold Card, free to start",
@@ -283,7 +276,9 @@
       "text": "Add your postcode and we will send you what is near you.",
       "button": "Add my postcode",
       "done": "Thank you. We will look out for places near {postcode}."
-    }
+    },
+    "getsTitle": "Join free and you get",
+    "newsOnly": false
   },
   "showSamples": true
 }

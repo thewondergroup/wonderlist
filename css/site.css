@@ -1324,3 +1324,11 @@ section > .wrap > .occasion-row:first-child { border-top: 1px solid var(--line);
 @media (max-width: 420px) {
   .jn-gets { grid-template-columns: 1fr; row-gap: 18px; }
 }
+
+/* ---------- Sign-up page: no glow ----------
+   Flat black behind everything: no soft light behind the covers, none following the pointer, no grain.
+   One heading over the two short lists. */
+.jn-ambient { display: none; }
+.jn-hero::before, .jn-hero::after { content: none; }
+.jn-gets-top { grid-column: 1 / -1; }
+.jn-under { justify-content: flex-start; }

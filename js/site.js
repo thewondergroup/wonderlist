@@ -666,7 +666,7 @@
       '<button class="btn btn-fill jn-submit" type="submit" data-signup-button data-full-label="' + esc(c.news.button) + '">' + esc(c.founding.button) + '</button>' +
       '<p class="form-msg" role="alert"></p>' +
       '<p class="jn-under"><span class="jn-free">' + esc(f.freeLine) + '</span>' +
-      '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button></p>' +
+      (f.newsOnly === false ? '' : '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button>') + '</p>' +
       '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. ' + (f.phoneNote ? esc(f.phoneNote) + ' ' : '') + 'Unsubscribe any time.' + privacy + '</p>' +
       '</form>' +
       '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
@@ -689,8 +689,8 @@
 
     // What they get, said plainly: one short list for everyone, one for the first 500 founding members.
     var o = f.offer || {};
-    var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (g) {
-      return '<div class="jn-gets-col"' + (g.founding ? ' data-founding-col data-full="' + esc(o.fullTitle || '') + '"' : '') + '><p class="jn-gets-h">' + esc(g.title) + '</p><ul>' +
+    var gets = !f.gets ? '' : '<div class="jn-gets">' + (f.getsTitle ? '<p class="jn-gets-h jn-gets-top">' + esc(f.getsTitle) + '</p>' : '') + f.gets.map(function (g) {
+      return '<div class="jn-gets-col"' + (g.founding ? ' data-founding-col data-full="' + esc(o.fullTitle || '') + '"' : '') + '>' + (g.title ? '<p class="jn-gets-h">' + esc(g.title) + '</p>' : '') + '<ul>' +
         g.items.map(function (it) { return '<li>' + tick + '<span>' + esc(it) + '</span></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div>';
     // The line above the headline says how many founding places are left, once the sign-up sheet has answered.
@@ -1205,7 +1205,8 @@
           placesEl.textContent = placesEl.getAttribute('data-full');
           each('[data-founding-col]', function (col) {
             col.classList.add('is-gone');
-            if (col.getAttribute('data-full')) col.querySelector('.jn-gets-h').textContent = col.getAttribute('data-full');
+            var colHead = col.querySelector('.jn-gets-h');
+            if (colHead && col.getAttribute('data-full')) colHead.textContent = col.getAttribute('data-full');
           });
           fullForm.elements.type.value = 'news';
           submit.textContent = submit.getAttribute('data-full-label');

@@ -17,11 +17,9 @@
    goes onto the same row. Google limits how many emails it will send in a day.
 
    FOUNDING PLACES
-   Only the first 500 founding members get the founding offer (foundingLimit below). Rows are in the order
-   people signed up, so the first 500 rows marked "Founding member" are the founding members. After that a
-   founding sign-up is kept as "News (founding places full)" and gets the ordinary welcome email. The website
-   asks this script how many places have gone, to show how many are left. Delete your own test rows before
-   launch, because they count.
+   There is no limit on founding members (foundingLimit below is 0). To cap them later, set it to a number,
+   say 500: the first 500 rows marked "Founding member" keep the offer, and anyone after that is kept as
+   "News (founding places full)" and gets the ordinary welcome email.
 
    THE "FROM" ADDRESS
    Emails go out from the address in fromAddress below. That only works if the Google account that owns
@@ -40,14 +38,14 @@ var SETTINGS = {
   pictures: 'https://thewondergroup.github.io/wonderlist/mail/',
   showLists: true,
   sheetName: 'Sign-ups',
-  foundingLimit: 500,
+  foundingLimit: 0,
 
   founding: {
     subject: 'Welcome to The Wonder List, founding member',
-    preview: 'You are one of the first 500. Here is what founding membership means.',
+    preview: 'You are in. Here is what founding membership gets you.',
     label: 'Founding member',
     heading: 'Welcome to the club',
-    intro: 'You are one of the first 500 founding members of The Wonder List. Here is what you get.',
+    intro: 'You are a founding member of The Wonder List. Here is what you get.',
     perks: [
       ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
       ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.'],
@@ -64,7 +62,7 @@ var SETTINGS = {
     heading: 'You are on the list',
     intro: 'Thank you for joining The Wonder List. Here is what you get.',
     // Used in place of the line above when someone asked to be a founding member after the 500 places had gone.
-    lateIntro: 'The 500 founding places had gone by the time you signed up, so we have put you on the list instead. Here is what you get.',
+    lateIntro: 'The founding places had gone by the time you signed up, so we have put you on the list instead. Here is what you get.',
     perks: [
       ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
       ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.']
@@ -123,7 +121,7 @@ function doPost(e) {
     if (!sheet.getRange(1, 8).getValue()) sheet.getRange(1, 8, 1, 2).setValues([['Mobile', 'Postcode']]);
 
     var rows = people(sheet);
-    var placesLeft = foundingCount(rows) < SETTINGS.foundingLimit;
+    var placesLeft = !SETTINGS.foundingLimit || foundingCount(rows) < SETTINGS.foundingLimit;
 
     // Already signed up: no second row and no second email. A postcode or mobile sent later is added to their
     // row. A news sign-up can still step up to founding member while there are places.
