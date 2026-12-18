@@ -602,6 +602,49 @@
     return { head: clip(lines[0] || 'On Instagram', 64), sub: clip(lines[1] || '', 96) };
   }
 
+  /* The sign-up form and the thank-you that replaces it. Used by the sign-up page and by the grid page. */
+  function signupForm(ctx, data) {
+    var s = data.site, f = s.founding, c = f.choices;
+    var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
+    var privacy = s.signup && s.signup.privacyUrl ? ' <a href="' + esc(s.signup.privacyUrl) + '">Privacy</a>' : '';
+    return '<form class="jn-form" data-signup data-signup-full novalidate>' +
+      '<input type="hidden" name="type" value="founding">' +
+      '<div class="jn-fields">' +
+      '<label class="jn-field"><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
+      '<label class="jn-field"><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+      '<label class="jn-field"><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' +
+      '</div>' + honeypot() +
+      '<button class="btn btn-fill jn-submit" type="submit" data-signup-button data-full-label="' + esc(c.news.button) + '">' + esc(c.founding.button) + '</button>' +
+      '<p class="form-msg" role="alert"></p>' +
+      '<p class="jn-under"><span class="jn-free">' + esc(f.freeLine) + '</span>' +
+      (f.newsOnly === false ? '' : '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button>') + '</p>' +
+      '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. ' + (f.phoneNote ? esc(f.phoneNote) + ' ' : '') + 'Unsubscribe any time.' + privacy + '</p>' +
+      '</form>' +
+      '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
+      '<p class="jn-done-label" data-done-label></p><h2 data-done-title></h2><p data-done-text></p>' +
+      '<p class="jn-note" data-signup-note hidden>Preview only. The form is not connected to a list yet, so this sign-up was not saved.</p>' +
+      // After signing up: a postcode, for people who want what is near them.
+      (f.area ? '<form class="jn-area" data-area novalidate><p class="jn-area-text"><strong>' + esc(f.area.title) + '</strong> ' + esc(f.area.text) + '</p>' +
+        '<div class="jn-area-row"><label class="jn-field"><span class="sr">Postcode</span><input name="postcode" type="text" autocomplete="postal-code" maxlength="10" placeholder="Postcode"></label>' +
+        '<button type="submit" class="btn">' + esc(f.area.button) + '</button></div>' +
+        '<p class="form-msg" role="status" data-done="' + esc(f.area.done) + '"></p></form>' : '') +
+      '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
+      '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
+  }
+
+  /* The window a list opens in: its slides in a row to swipe. */
+  function listViewer(insta) {
+    return '<dialog class="jn-viewer" data-viewer aria-labelledby="jn-viewer-title"><div class="jn-viewer-in">' +
+        '<div class="jn-viewer-head"><div><h2 id="jn-viewer-title" data-viewer-title></h2><p data-viewer-sub></p></div>' +
+        '<button type="button" class="jn-viewer-close" data-viewer-close aria-label="Close">&#215;</button></div>' +
+        '<div class="jn-viewer-track" data-viewer-track tabindex="0"></div>' +
+        '<div class="jn-viewer-foot"><button type="button" class="rail-btn" data-viewer-prev aria-label="Previous slide">&#8592;</button>' +
+        '<span class="jn-viewer-count" data-viewer-count aria-live="polite"></span>' +
+        '<button type="button" class="rail-btn" data-viewer-next aria-label="Next slide">&#8594;</button>' +
+        '<a class="text-link" data-viewer-link href="' + insta + '">See it on Instagram</a></div>' +
+        '</div></dialog>';
+  }
+
   function join(ctx, data) {
     var s = data.site, f = s.founding, c = f.choices, holding = !!s.holding;
     var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
@@ -656,29 +699,7 @@
         '<span class="jn-deck-count" data-deck-count>' + (firstDeck.reel ? '' : firstDeck.po.slides.length + ' slides') + '</span></a></p></div>';
     }
 
-    var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
-      '<input type="hidden" name="type" value="founding">' +
-      '<div class="jn-fields">' +
-      '<label class="jn-field"><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
-      '<label class="jn-field"><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
-      '<label class="jn-field"><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' +
-      '</div>' + honeypot() +
-      '<button class="btn btn-fill jn-submit" type="submit" data-signup-button data-full-label="' + esc(c.news.button) + '">' + esc(c.founding.button) + '</button>' +
-      '<p class="form-msg" role="alert"></p>' +
-      '<p class="jn-under"><span class="jn-free">' + esc(f.freeLine) + '</span>' +
-      (f.newsOnly === false ? '' : '<button type="submit" class="jn-alt" data-type-alt>' + esc(c.news.label) + '</button>') + '</p>' +
-      '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. ' + (f.phoneNote ? esc(f.phoneNote) + ' ' : '') + 'Unsubscribe any time.' + privacy + '</p>' +
-      '</form>' +
-      '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
-      '<p class="jn-done-label" data-done-label></p><h2 data-done-title></h2><p data-done-text></p>' +
-      '<p class="jn-note" data-signup-note hidden>Preview only. The form is not connected to a list yet, so this sign-up was not saved.</p>' +
-      // After signing up: a postcode, for people who want what is near them.
-      (f.area ? '<form class="jn-area" data-area novalidate><p class="jn-area-text"><strong>' + esc(f.area.title) + '</strong> ' + esc(f.area.text) + '</p>' +
-        '<div class="jn-area-row"><label class="jn-field"><span class="sr">Postcode</span><input name="postcode" type="text" autocomplete="postal-code" maxlength="10" placeholder="Postcode"></label>' +
-        '<button type="submit" class="btn">' + esc(f.area.button) + '</button></div>' +
-        '<p class="form-msg" role="status" data-done="' + esc(f.area.done) + '"></p></form>' : '') +
-      '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
-      '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
+    var form = signupForm(ctx, data);
 
     var headline = '<h1>' + f.headline.map(function (l, i) { return '<span class="jn-line' + (i === f.headline.length - 1 ? ' jn-h1-second' : '') + '" style="--l:' + i + '"><span>' + esc(l) + '</span></span>'; }).join(' ') + '</h1>';
     var tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -726,15 +747,7 @@
         }).join('') + '</div>' +
         (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The latest carousels from @' + esc(s.instagram) + ' will show here once the account is connected.</p></div>' : '') +
         '</section>';
-      viewer = '<dialog class="jn-viewer" data-viewer aria-labelledby="jn-viewer-title"><div class="jn-viewer-in">' +
-        '<div class="jn-viewer-head"><div><h2 id="jn-viewer-title" data-viewer-title></h2><p data-viewer-sub></p></div>' +
-        '<button type="button" class="jn-viewer-close" data-viewer-close aria-label="Close">&#215;</button></div>' +
-        '<div class="jn-viewer-track" data-viewer-track tabindex="0"></div>' +
-        '<div class="jn-viewer-foot"><button type="button" class="rail-btn" data-viewer-prev aria-label="Previous slide">&#8592;</button>' +
-        '<span class="jn-viewer-count" data-viewer-count aria-live="polite"></span>' +
-        '<button type="button" class="rail-btn" data-viewer-next aria-label="Next slide">&#8594;</button>' +
-        '<a class="text-link" data-viewer-link href="' + insta + '">See it on Instagram</a></div>' +
-        '</div></dialog>';
+      viewer = listViewer(insta);
     } else {
       var tiles = f.strip.map(function (im) { return '<span class="jn-strip-tile"><img src="' + ctx.img(im) + '" alt="" loading="lazy"></span>'; }).join('');
       strip = '<section class="jn-strip-sec" aria-label="' + esc(f.stripTitle) + '"><p class="jn-strip-title">' + esc(f.stripTitle) + '</p>' +
@@ -771,6 +784,70 @@
     var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(c.founding.button) + '</button></div>';
 
     return '<div class="jn">' + top + '<main>' + hero + club + strip + faq + '</main>' + foot + bar + viewer + '</div>';
+  }
+
+  /* The grid page: the look of the first Wonder List site. Four columns of tiles on black with thin lines
+     between them, pictures mixed with short lines of text. The pictures are the latest Instagram posts and
+     the slides of each list; choosing one opens its list. "Become a member" opens the sign-up. */
+  function grid(ctx, data) {
+    var s = data.site, f = s.founding, g = s.grid, c = f.choices;
+    var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
+    var posts = shownPosts(ctx, data), pics = [], depth = 0, more = true;
+    // Covers first, then the second slide of every list, then the third, so neighbours come from different lists.
+    while (more && pics.length < 80) {
+      more = false;
+      posts.forEach(function (po, i) {
+        var slides = po.slides || [po.image];
+        if (depth < slides.length) { more = true; pics.push({ img: slides[depth], po: po, i: i, n: slides.length }); }
+      });
+      depth++;
+    }
+    var at = 0;
+    function pic() {
+      if (!pics.length) return '<div class="mz-cell"></div>';
+      var t = pics[at++ % pics.length], head = postText(t.po).head;
+      return '<a class="mz-cell mz-pic" href="' + esc(t.po.permalink) + '"' + (t.n > 1 ? ' data-list="' + t.i + '"' : '') + '>' +
+        '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (at <= 6 ? 'eager' : 'lazy') + '"></a>';
+    }
+    function text(words, small) { return '<div class="mz-cell mz-text' + (small ? ' mz-small' : '') + '"><p>' + esc(words) + '</p></div>'; }
+    function joinTile(solid, note) {
+      return '<div class="mz-cell mz-text"><button type="button" class="mz-btn' + (solid ? ' mz-btn-solid' : '') + '" data-join-jump>' + esc(g.join) + '</button>' +
+        (note ? '<p class="mz-note">' + esc(note) + '</p>' : '') + '</div>';
+    }
+    var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>';
+    var instaTile = '<a class="mz-cell mz-text mz-icon" href="' + insta + '" aria-label="The Wonder List on Instagram">' + instaIcon + '</a>';
+    var w = g.words;
+    var cells = [
+      '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
+      text(g.tagline), text(g.soon), joinTile(false, g.free),
+      text(g.about, true), instaTile, pic(), pic(),
+      pic(), pic(), pic(), pic(),
+      pic(), pic(), text(w[0]), pic(),
+      pic(), pic(), pic(), pic(),
+      pic(), text(w[1]), pic(), pic(),
+      pic(), pic(), pic(), pic(),
+      pic(), pic(), pic(), text(w[2]),
+      joinTile(true), pic(), pic(), pic(),
+      pic(), pic(), text(w[3]), pic(),
+      text(w[4]), pic(), pic(), pic(),
+      pic(), pic(), text(w[5]), pic(),
+      pic(), pic(), pic(), pic(),
+      pic(), pic(), joinTile(true), text(g.gets, true),
+      '<a class="mz-cell mz-text" href="mailto:' + esc(s.email) + '"><p>Contact</p></a>',
+      '<div class="mz-cell mz-text mz-agency">' + logo() + '<p>The Wonder Agency</p><p class="mz-note"><em>Digital Agency</em></p><a class="mz-btn mz-btn-line" href="https://www.thewonderagency.co">Visit</a></div>',
+      '<div class="mz-cell"></div>', instaTile
+    ];
+    var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (col) {
+      return '<div class="jn-gets-col"><ul>' + col.items.map(function (it) {
+        return '<li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(it) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+    var dialog = '<dialog class="mz-join" data-join-dialog aria-labelledby="mz-join-title"><div class="mz-join-in">' +
+      '<button type="button" class="jn-viewer-close mz-join-close" data-join-close aria-label="Close">&#215;</button>' +
+      '<h2 id="mz-join-title">' + esc(c.founding.button) + '</h2>' + gets + signupForm(ctx, data) + '</div></dialog>';
+    var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(g.join) + '</button></div>';
+    return '<div class="jn mz"><main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' +
+      '<p class="mz-foot">' + esc(g.foot) + '</p></main>' + bar + dialog + (posts.length ? listViewer(insta) : '') + '</div>';
   }
 
   /* The page to put in the Instagram bio. */
@@ -825,6 +902,9 @@
     else if (route.name === 'join') {
       meta.faq = s.founding.faq;
       return { title: s.founding.title + ' | ' + s.name, description: s.founding.summary, item: { image: s.founding.image }, meta: meta, html: join(ctx, data) };
+    }
+    else if (route.name === 'grid' && s.grid) {
+      return { title: s.name + ': ' + s.grid.tagline, description: s.founding.summary, item: { image: s.founding.image }, meta: meta, html: grid(ctx, data) };
     }
     else if (route.name === 'my-list') { body = mylist(ctx, data); title = 'My List | ' + s.name; desc = 'Places you have saved on The Wonder List.'; }
     else if (route.name === 'links') { body = links(ctx, data); title = 'Start here | ' + s.name; active = ''; }
@@ -1353,7 +1433,17 @@
         clubLight();
       }
 
+      var joinDialog = rootEl.querySelector('[data-join-dialog]');
+      if (joinDialog) {
+        each('[data-join-close]', function (b) { b.addEventListener('click', function () { joinDialog.close(); }); });
+        joinDialog.addEventListener('click', function (e) { if (e.target === joinDialog) joinDialog.close(); });
+      }
       function jump() {
+        if (joinDialog) {
+          if (!joinDialog.open) joinDialog.showModal();
+          if (!fullForm.hidden) nameIn.focus();
+          return;
+        }
         var target = fullForm.hidden ? fullForm.parentNode : fullForm;
         target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
         if (!fullForm.hidden) window.setTimeout(function () { nameIn.focus({ preventScroll: true }); }, calm ? 0 : 500);

@@ -280,5 +280,22 @@
     "getsTitle": "Join free and you get",
     "newsOnly": false
   },
-  "showSamples": true
+  "showSamples": true,
+  "grid": {
+    "tagline": "The Ultimate Guide to a Luxury Lifestyle",
+    "soon": "The app is coming soon",
+    "join": "Become a member",
+    "free": "Free to join",
+    "about": "The Wonder List is a luxury lifestyle members’ club for those looking to discover the wondrous world around them.",
+    "words": [
+      "Discover the most exclusive bars",
+      "Discover the finest restaurants",
+      "The most luxurious hotels",
+      "The wildest parties",
+      "The hidden gems",
+      "The very best of everything all around you"
+    ],
+    "gets": "All the restaurant news, the hidden gems, perks and discounts. Free to join.",
+    "foot": "Part of The Wonder Group"
+  }
 }

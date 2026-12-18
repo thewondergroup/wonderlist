@@ -92,3 +92,11 @@ The hourly job saves a short silent clip of the two newest reels (first 12 secon
 newest one leads the deck at the top of the sign-up page. Clips are made fresh on each run and are not kept in the
 repository, so a build made on your own machine shows the reel's cover picture instead. Instagram does not hand over
 the video for some reels (those with licensed music, for one); those show their cover too.
+
+## The grid page
+
+`grid.html` is the first Wonder List site rebuilt: four columns of tiles on black with thin lines between them,
+pictures mixed with short lines of text. Its wording is in `source/content/site.json` under `grid`. The pictures
+are the latest Instagram posts and the slides of each list, so they refresh with the hourly job; choosing a
+picture opens its list. "Become a member" opens the same sign-up as the main page, in a window over the grid.
+It sits beside the sign-up page while it is being tried and is hidden from search engines.

@@ -60,7 +60,10 @@ const FONTS = [
   ['Cormorant Garamond', 500, 'normal', 'cormorant-garamond-latin-500-normal.woff2'],
   ['Cormorant Garamond', 500, 'italic', 'cormorant-garamond-latin-500-italic.woff2'],
   ['Jost', 400, 'normal', 'jost-latin-400-normal.woff2'],
-  ['Jost', 500, 'normal', 'jost-latin-500-normal.woff2']
+  ['Jost', 500, 'normal', 'jost-latin-500-normal.woff2'],
+  // The grid page: Montserrat, close to the lettering of the first Wonder List site.
+  ['Montserrat', 400, 'normal', 'montserrat-latin-400-normal.woff2'],
+  ['Montserrat', 500, 'normal', 'montserrat-latin-500-normal.woff2']
 ];
 function fontCss(inline) {
   return FONTS.map(([family, weight, style, file]) => {
@@ -219,6 +222,8 @@ const pages = [
   { file: 'roulette.html', route: { name: 'roulette' } },
   { file: 'gold.html', route: { name: 'gold' } },
   { file: 'links.html', route: { name: 'links' } },
+  // The first Wonder List site's grid, rebuilt. Kept beside the sign-up page while it is being tried.
+  data.site.grid ? { file: 'grid.html', route: { name: 'grid' } } : null,
   { file: 'my-list.html', route: { name: 'my-list' } },
   { file: '404.html', route: { name: 'missing' } }
 ].filter(Boolean)

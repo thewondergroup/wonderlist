@@ -1332,3 +1332,79 @@ section > .wrap > .occasion-row:first-child { border-top: 1px solid var(--line);
 .jn-hero::before, .jn-hero::after { content: none; }
 .jn-gets-top { grid-column: 1 / -1; }
 .jn-under { justify-content: flex-start; }
+
+/* ---------- The grid page ----------
+   The look of the first Wonder List site, rebuilt: near-black, a grid of tiles divided by thin grey lines,
+   four across on a wide screen and two on a phone. Picture tiles are the Instagram lists; text tiles carry
+   one short line each in white, centred. Gold only on the W and the buttons. */
+.mz { --display: "Montserrat", "Proxima Nova", "Helvetica Neue", Arial, sans-serif; --body: "Montserrat", "Proxima Nova", "Helvetica Neue", Arial, sans-serif; --mz-line: #5d5d5d; --mz-bg: #111111; background: var(--mz-bg); font-family: var(--body); }
+.mz-wrap { width: min(100% - 48px, 1262px); margin: 0 auto; padding: clamp(24px, 5vw, 70px) 0 clamp(28px, 4vw, 56px); }
+.mz-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--mz-line); background: var(--mz-line); }
+.mz-cell { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--mz-bg); color: #fff; }
+.mz-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s ease, opacity 0.4s ease; }
+.mz-pic:hover img { transform: scale(1.03); }
+.mz-pic:focus-visible, .mz-text:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.mz-text { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12%; text-align: center; }
+.mz-text p { font-size: clamp(15px, 1.55vw, 22px); line-height: 1.22; letter-spacing: 0.045em; text-wrap: balance; }
+.mz-small p { font-size: clamp(12.5px, 1.05vw, 15px); line-height: 1.35; letter-spacing: 0.04em; }
+.mz-text .mz-note { font-size: 12.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.72); }
+.mz-brand svg, .mz-agency svg { width: clamp(44px, 4.4vw, 62px); height: auto; color: var(--gold); }
+.mz-brand .wordmark { padding-left: 0.3em; font-size: clamp(12px, 1.15vw, 16px); font-weight: 400; letter-spacing: 0.3em; white-space: nowrap; color: #fff; }
+.mz-icon svg { width: 26px; height: 26px; color: rgba(255,255,255,0.86); transition: color 0.2s; }
+.mz-icon:hover svg { color: var(--gold); }
+a.mz-text:hover p { color: var(--gold); }
+.mz-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--gold); border-radius: 0; background: none; color: var(--gold); font: inherit; font-size: clamp(13px, 1.2vw, 17px); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.mz-btn:hover { background: var(--gold); color: #111; }
+.mz-btn-solid { background: var(--gold); color: #111; }
+.mz-btn-solid:hover { background: #c3ae96; border-color: #c3ae96; }
+.mz-btn-line { min-height: 34px; margin-top: 4px; padding: 0 20px; border-color: rgba(255,255,255,0.75); color: #fff; font-size: 13px; text-transform: none; }
+.mz-btn-line:hover { background: #fff; color: #111; }
+.mz-agency p:not(.mz-note) { font-size: clamp(14px, 1.35vw, 19px); }
+.mz-agency em { font-family: Georgia, serif; }
+.mz-foot { margin-top: 22px; text-align: center; font-size: 12px; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+/* The sign-up, in a window over the grid */
+.mz-join { width: min(100% - 28px, 600px); max-height: calc(100% - 28px); margin: auto; padding: 0; border: 1px solid var(--mz-line); background: var(--mz-bg); color: #fff; overflow: auto; }
+.mz-join::backdrop { background: rgba(0,0,0,0.78); }
+.mz-join[open] { animation: jn-viewer-in 0.25s ease both; }
+.mz-join-in { position: relative; padding: clamp(28px, 5vw, 48px) clamp(22px, 5vw, 48px) clamp(26px, 4vw, 40px); }
+.mz-join-close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; }
+.mz-join h2 { padding-right: 40px; font-family: var(--display); font-weight: 400; font-size: clamp(22px, 3vw, 28px); line-height: 1.2; letter-spacing: 0.04em; }
+.mz-join-in.is-done > h2, .mz-join-in.is-done > .jn-gets { display: none; }
+.mz-join .jn-gets { margin: 20px 0 22px; animation: none; }
+.mz-join .jn-gets li { font-size: 15.5px; }
+.mz .jn-fields { grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+.mz .jn-fields > .jn-field:nth-child(3) { grid-column: 1 / -1; }
+.mz .jn-field input { font-size: 16px; }
+.mz .jn-submit, .mz .jn-bar .btn { background: var(--gold); border-color: var(--gold); color: #111; font-family: var(--body); font-weight: 500; font-size: 14px; letter-spacing: 0.12em; }
+.mz .jn-submit::after { content: none; }
+.mz .jn-submit:hover, .mz .jn-bar .btn:hover { background: #c3ae96; border-color: #c3ae96; color: #111; filter: none; transform: none; box-shadow: none; }
+.mz .jn-under { justify-content: center; }
+.mz .jn-small { text-align: center; }
+.mz .jn-done { padding: 0; border: 0; animation: none; }
+.mz .jn-done-label { display: none; }
+.mz .jn-done h2 { padding-right: 40px; font-style: normal; font-size: clamp(24px, 3.4vw, 32px); line-height: 1.2; }
+.mz .jn-area-text strong { font-family: var(--body); font-style: normal; font-size: 17px; }
+.mz .btn { letter-spacing: 0.12em; }
+@media (max-width: 760px) {
+  .mz-wrap { width: min(100% - 20px, 1262px); padding-top: 12px; padding-bottom: 96px; }
+  .mz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* On a phone the first two pictures come straight after the name, before the other text tiles */
+  .mz-grid > * { order: 9; }
+  .mz-grid > :nth-child(1) { order: 1; }
+  .mz-grid > :nth-child(2) { order: 2; }
+  .mz-grid > :nth-child(7) { order: 3; }
+  .mz-grid > :nth-child(8) { order: 4; }
+  .mz-grid > :nth-child(3) { order: 5; }
+  .mz-grid > :nth-child(4) { order: 6; }
+  .mz-grid > :nth-child(5) { order: 7; }
+  .mz-grid > :nth-child(6) { order: 8; }
+  .mz-text { padding: 10%; gap: 10px; }
+  .mz-text p { font-size: clamp(14px, 4.4vw, 19px); }
+  .mz-small p { font-size: clamp(11.5px, 3.3vw, 14px); }
+  .mz-brand svg, .mz-agency svg { width: 46px; }
+  .mz-brand .wordmark { font-size: 11.5px; }
+  .mz-btn { min-height: 42px; padding: 0 12px; font-size: 13px; }
+  .mz .jn-fields { grid-template-columns: 1fr; }
+  .mz .jn-bar { display: block; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(17,17,17,0.94); backdrop-filter: blur(10px); border-top: 1px solid var(--mz-line); }
+  .mz .jn-bar .btn { width: 100%; min-height: 52px; }
+}
