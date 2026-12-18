@@ -732,9 +732,17 @@
         '<div class="jn-strip" aria-hidden="true"><div class="jn-strip-run">' + tiles + tiles + '</div></div></section>';
     }
 
-    // What the club is, in the words of the current site: one sentence, then the five things it covers.
-    // The five lines light up one after another as the page is scrolled.
-    var club = !f.club ? '' : '<section class="jn-club" data-club><div class="wrap jn-club-in">' +
+    // What the app is: a heading and a few sentences that stay put on the left, and on the right the things
+    // the app does, each lighting up as it comes up the page. (Without "app" in site.json, the older club lines show.)
+    var app = f.app;
+    var club = app ? '<section class="jn-club jn-app" data-club id="the-app"><div class="wrap jn-app-in">' +
+      '<div class="jn-app-side"><p class="jn-app-label">' + esc(app.label) + '</p><h2>' + esc(app.title) + '</h2>' +
+      app.text.map(function (t) { return '<p class="jn-app-text">' + esc(t) + '</p>'; }).join('') +
+      '<p class="jn-club-act"><button type="button" class="btn btn-fill jn-club-btn" data-join-jump>' + esc(c.founding.button) + '</button></p></div>' +
+      '<ul class="jn-club-lines jn-app-rows">' + app.rows.map(function (r) {
+        return '<li><strong>' + esc(r.title) + '</strong><span>' + esc(r.text) + '</span></li>';
+      }).join('') + '</ul></div></section>' :
+      !f.club ? '' : '<section class="jn-club" data-club><div class="wrap jn-club-in">' +
       '<p class="jn-club-text">' + esc(f.club.text) + '</p>' +
       '<ul class="jn-club-lines">' + f.club.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
       '<p class="jn-club-close">' + esc(f.club.close) + '</p>' +
@@ -753,7 +761,7 @@
 
     var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(c.founding.button) + '</button></div>';
 
-    return '<div class="jn">' + top + '<main>' + hero + strip + club + faq + '</main>' + foot + bar + viewer + '</div>';
+    return '<div class="jn">' + top + '<main>' + hero + club + strip + faq + '</main>' + foot + bar + viewer + '</div>';
   }
 
   /* The page to put in the Instagram bio. */
