@@ -181,6 +181,9 @@
       {
         "text": "First into the new Wonder List app",
         "founding": true
+      },
+      {
+        "text": "Free to join, with no card and no charges"
       }
     ],
     "postsTitle": "The latest lists",
@@ -213,9 +216,10 @@
     },
     "listEnd": {
       "title": "Get the next list first.",
-      "text": "Sign up and every new list lands in your inbox, with discounts and perks."
+      "text": "It is free. Every new list lands in your inbox, with discounts and perks."
     },
-    "deckLabel": "The latest lists"
+    "deckLabel": "The latest lists",
+    "freeLine": "Free to join. No card details, no charges."
   },
   "showSamples": true
 }

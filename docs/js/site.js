@@ -653,7 +653,8 @@
       '</div>' + honeypot() +
       '<button class="btn btn-fill jn-submit" type="submit" data-signup-button>' + esc(c.founding.button) + '</button>' +
       '<p class="form-msg" role="alert"></p>' +
-      '<p class="jn-small">Free to join. ' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
+      '<p class="jn-free">' + esc(f.freeLine) + '</p>' +
+      '<p class="jn-small">' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
       '</form>' +
       '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
       '<h2 data-done-title></h2><p data-done-text></p>' +
