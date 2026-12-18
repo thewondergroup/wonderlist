@@ -2,7 +2,7 @@
   "name": "The Wonder List",
   "tagline": "A guide to places of quality and style",
   "description": "The Wonder List is a guide to the best places to eat, drink and stay. Gold Card members get special access, perks at every visit and monthly gifts.",
-  "url": "https://thewonderlist.app",
+  "url": "https://thewonderlist.com",
   "instagram": "the.wonder.list",
   "email": "wonderlist@thewonder.group",
   "parent": "The Wonder Group",
@@ -113,5 +113,107 @@
       "title": "Terraces and gardens in London",
       "intro": "Tables outside, for the few weeks a year London allows it, and heaters for the rest."
     }
-  ]
+  ],
+  "holding": true,
+  "signup": {
+    "endpoint": "",
+    "privacyUrl": ""
+  },
+  "founding": {
+    "title": "Become a founding member",
+    "image": "dining-room.jpg",
+    "choices": {
+      "founding": {
+        "label": "Founding member",
+        "button": "Become a founding member",
+        "done": "You are a founding member",
+        "doneText": "We will email you before the relaunch is announced anywhere else, and invite you into the new app first."
+      },
+      "news": {
+        "label": "News only",
+        "button": "Send me the news",
+        "done": "You are on the list",
+        "doneText": "We will email you the relaunch date and the best new places as we add them."
+      }
+    },
+    "faq": [
+      {
+        "q": "What will you send me?",
+        "a": "Restaurant news, discounts and perks from The Wonder List, by email. You can unsubscribe from any email."
+      },
+      {
+        "q": "What does a founding member get?",
+        "a": "Everything on the list, plus an invitation into the new Wonder List app before it opens to everyone."
+      },
+      {
+        "q": "Does it cost anything?",
+        "a": "No. Putting your name down is free and commits you to nothing. Gold Card membership is paid, and you can decide on that when the app opens."
+      },
+      {
+        "q": "What is The Wonder List?",
+        "a": "A guide to places of quality and style: restaurants, bars and hotels, each one chosen by our editors. Gold Card members get special access, a perk when they arrive and the chance to win monthly gifts."
+      }
+    ],
+    "eyebrow": "The Wonder List app is relaunching",
+    "strip": [
+      "scallop.jpg",
+      "terrace-arches.jpg",
+      "dining-room-tables.jpg",
+      "sauce.jpg",
+      "private-room.jpg",
+      "dim-sum.jpg",
+      "terrace.jpg",
+      "dining-room.jpg"
+    ],
+    "stripTitle": "Places of quality and style",
+    "summary": "Sign up to The Wonder List for restaurant news, discounts and perks, and be first into the new app.",
+    "headline": [
+      "Restaurant news, discounts and perks.",
+      "Before anyone else."
+    ],
+    "points": [
+      {
+        "text": "New openings and the places worth booking"
+      },
+      {
+        "text": "Discounts and perks at restaurants, bars and hotels"
+      },
+      {
+        "text": "First into the new Wonder List app",
+        "founding": true
+      }
+    ],
+    "postsTitle": "The latest lists",
+    "shots": {
+      "main": [
+        {
+          "image": "dining-room.jpg",
+          "alt": "The dining room at The House of Wonder, Mayfair",
+          "tag": "Champagne on arrival"
+        },
+        {
+          "image": "private-room.jpg",
+          "alt": "A private dining room set for dinner beneath a chandelier",
+          "tag": "The best tables"
+        },
+        {
+          "image": "terrace.jpg",
+          "alt": "A candlelit terrace restaurant looking out over the coast at dusk",
+          "tag": "Cocktails on the house"
+        }
+      ],
+      "left": [
+        "scallop.jpg",
+        "dim-sum.jpg"
+      ],
+      "right": [
+        "sauce.jpg",
+        "terrace-arches.jpg"
+      ]
+    },
+    "listEnd": {
+      "title": "Get the next list first.",
+      "text": "Sign up and every new list lands in your inbox, with discounts and perks."
+    }
+  }
 }

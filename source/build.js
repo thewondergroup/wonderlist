@@ -11,6 +11,9 @@ const WL = require('./src/site.js');
 const root = __dirname;
 const read = (f) => JSON.parse(fs.readFileSync(path.join(root, 'content', f), 'utf8'));
 const data = { site: read('site.json'), places: read('places.json'), guides: read('guides.json'), areas: read('areas.json'), news: read('news.json') };
+// Instagram posts are optional. They are pulled in by source/instagram.js.
+const igFile = path.join(root, 'content', 'instagram.json');
+data.instagram = fs.existsSync(igFile) ? JSON.parse(fs.readFileSync(igFile, 'utf8')) : { sample: false, posts: [] };
 const SITE = data.site.url;
 
 // Fail the build on broken references, so the site and the app never get bad data.
@@ -29,6 +32,8 @@ data.guides.forEach((g) => {
   g.places.forEach((s) => { if (!slugs.has(s)) problems.push(`${g.slug}: unknown place ${s}`); });
 });
 data.news.forEach((n) => { if (n.route === 'place' && !slugs.has(n.slug)) problems.push(`news: unknown place ${n.slug}`); if (n.route === 'guide' && !data.guides.some((g) => g.slug === n.slug)) problems.push(`news: unknown guide ${n.slug}`); });
+const F = data.site.founding;
+[F.image].concat(F.shots.main.map((t) => t.image), F.shots.left, F.shots.right, F.strip, data.instagram.posts.map((t) => t.image), ...data.instagram.posts.map((t) => t.slides || [])).forEach((i) => { if (!images.has(i)) problems.push(`sign-up page: missing image ${i}`); });
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -55,13 +60,13 @@ function fontCss(inline) {
 
 /* ---- structured data ---- */
 const pageUrl = (file) => SITE + '/' + (file === 'index.html' ? '' : file.replace(/\.html$/, ''));
-const staticCtx = WL.makeCtx('static', '');
+const staticCtx = WL.makeCtx('static', '', data.site);
 const abs = (href) => pageUrl(href);
 const ORG = { '@type': 'Organization', name: data.site.name, url: SITE + '/', sameAs: ['https://www.instagram.com/' + data.site.instagram + '/'] };
 
 function structured(out, route, url) {
   const ld = [], m = out.meta, it = out.item;
-  if (route.name === 'home') {
+  if (route.name === 'home' || route.name === 'join') {
     ld.push(Object.assign({ '@context': 'https://schema.org', description: data.site.description, parentOrganization: { '@type': 'Organization', name: data.site.parent } }, ORG));
     ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: data.site.name, url: SITE + '/' });
   }
@@ -94,14 +99,14 @@ function structured(out, route, url) {
   return ld.map((o) => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>').join('\n');
 }
 
-function doc({ title, description, body, base, url, image, extraHead, script, type }) {
+function doc({ title, description, body, base, url, image, extraHead, script, type, search }) {
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
+${search ? `<meta name="claude:search" content="${esc(search)}">\n` : ''}<meta name="description" content="${esc(description)}">
 ${url ? `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">` : ''}
 <meta property="og:site_name" content="${esc(data.site.name)}">
 <meta property="og:type" content="${type || 'website'}">
@@ -148,7 +153,9 @@ function copyShared(out, inlineFonts) {
     FONTS.forEach((f) => fs.copyFileSync(path.join(root, 'assets/fonts', f[3]), path.join(out, 'fonts', f[3])));
   }
   write(path.join(out, 'js/site.js'), fs.readFileSync(path.join(root, 'src/site.js'), 'utf8'));
-  write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\n');
+  // Sample Instagram posts are for the preview only. They never go out with the live site.
+  const shown = !inlineFonts && data.instagram.sample ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
+  write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(shown).replace(/</g, '\\u003c') + ';\n');
   // The feed for the app: same content the pages are built from.
   write(path.join(out, 'api/places.json'), JSON.stringify(data.places, null, 2));
   write(path.join(out, 'api/guides.json'), JSON.stringify(data.guides, null, 2));
@@ -159,8 +166,12 @@ function copyShared(out, inlineFonts) {
 
 /* ---- static site ---- */
 const today = new Date().toISOString().slice(0, 10);
+// While "holding" is on, the sign-up page is the front door and the guide's homepage sits at home.html.
+const HOLDING = !!data.site.holding;
 const pages = [
-  { file: 'index.html', route: { name: 'home' } },
+  { file: 'index.html', route: { name: HOLDING ? 'join' : 'home' } },
+  HOLDING ? { file: 'home.html', route: { name: 'home' } } : null,
+  { file: 'join.html', route: { name: 'join' }, canonical: HOLDING ? 'index.html' : null },
   { file: 'places.html', route: { name: 'places' } },
   { file: 'guides.html', route: { name: 'guides' } },
   { file: 'roulette.html', route: { name: 'roulette' } },
@@ -168,7 +179,7 @@ const pages = [
   { file: 'links.html', route: { name: 'links' } },
   { file: 'my-list.html', route: { name: 'my-list' } },
   { file: '404.html', route: { name: 'missing' } }
-]
+].filter(Boolean)
   .concat(data.places.map((p) => ({ file: `places/${p.slug}.html`, route: { name: 'place', slug: p.slug }, lastmod: p.updated })))
   .concat(data.guides.map((g) => ({ file: `guides/${g.slug}.html`, route: { name: 'guide', slug: g.slug }, lastmod: g.updated })))
   .concat(data.site.categories.map((c) => ({ file: `london/${c.slug}.html`, route: { name: 'category', slug: c.slug } })))
@@ -184,24 +195,26 @@ pages.forEach((pg) => {
   if (seen.has(pg.file)) { console.error('Two pages want the same address: ' + pg.file); process.exit(1); }
   seen.add(pg.file);
   const base = pg.file.includes('/') ? '../' : '';
-  const out = WL.render(WL.makeCtx('static', base), data, pg.route);
-  const url = pageUrl(pg.file);
+  const out = WL.render(WL.makeCtx('static', base, data.site), data, pg.route);
+  const url = pageUrl(pg.canonical || pg.file);
+  // The sign-up page is real, so search engines may read it even while the guide is still sample content.
+  const hide = !INDEXABLE && pg.route.name !== 'join';
   const img = out.item && out.item.image ? out.item.image : 'dining-room.jpg';
   write(path.join(dist, pg.file), doc({
     title: out.title, description: out.description, body: out.html, base, url,
-    image: SITE + '/img/' + img, extraHead: (INDEXABLE ? '' : '<meta name="robots" content="noindex">\n') + structured(out, pg.route, url),
+    image: SITE + '/img/' + img, extraHead: (hide ? '<meta name="robots" content="noindex">\n' : '') + structured(out, pg.route, url),
     type: pg.route.name === 'guide' ? 'article' : 'website',
-    script: `WL.mount(document, WL_CONTENT, WL.makeCtx('static', '${base}'));`
+    script: `WL.mount(document, WL_CONTENT, WL.makeCtx('static', '${base}', WL_CONTENT.site));`
   }));
 });
 
-const listed = pages.filter((p) => !['404.html', 'links.html', 'my-list.html'].includes(p.file));
+const listed = pages.filter((p) => !['404.html', 'links.html', 'my-list.html'].includes(p.file) && !p.canonical && (INDEXABLE || p.route.name === 'join'));
 write(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   listed.map((p) => `  <url><loc>${pageUrl(p.file)}</loc><lastmod>${p.lastmod || today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 
 // Search engines and AI search crawlers are all welcome. Listing the AI ones by name makes the choice explicit.
 write(path.join(dist, '.nojekyll'), '');
-write(path.join(dist, 'robots.txt'), !INDEXABLE ? 'User-agent: *\nAllow: /\n' : ['User-agent: *', 'Allow: /', '',
+write(path.join(dist, 'robots.txt'), !INDEXABLE ? 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n' : ['User-agent: *', 'Allow: /', '',
   ...['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended']
     .flatMap((b) => ['User-agent: ' + b, 'Allow: /', '']),
   'Sitemap: ' + SITE + '/sitemap.xml', ''].join('\n'));
@@ -225,9 +238,10 @@ buildStatic(path.join(repo, 'docs'));
 /* ---- preview (one page, hash routes, fonts inlined) ---- */
 const prev = path.join(root, 'preview');
 copyShared(prev, true);
-const home = WL.render(WL.makeCtx('app', ''), data, { name: 'home' });
+const home = WL.render(WL.makeCtx('app', '', data.site), data, { name: HOLDING ? 'join' : 'home' });
 write(path.join(prev, 'index.html'), doc({
   title: 'The Wonder List', description: data.site.description, base: '',
+  search: 'Preview of The Wonder List website. It opens on a sign-up page for founding members and news, with a gold membership card that takes your name, and also holds a sample guide to restaurants, bars and hotels in London with guides, a roulette that plans an evening and a saved list. Dark, editorial, black and gold.',
   body: '<div id="app">' + home.html + '</div>', script: 'WL.start(WL_CONTENT);'
 }));
 

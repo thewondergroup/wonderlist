@@ -1,0 +1,82 @@
+# Keeps the sign-up page's Instagram lists up to date without anyone touching it.
+# Every hour (and whenever the site is pushed) it pulls the latest posts, rebuilds the site and publishes it.
+#
+# One-time setup:
+#   1. Repository Settings > Secrets and variables > Actions: add IG_TOKEN (the Instagram access token).
+#      If the token is a Facebook Page or system user token, also add IG_USER_ID (the Instagram account's ID).
+#   2. Repository Settings > Pages > Source: choose "GitHub Actions".
+# Until the token is saved this job does nothing, and the site publishes from the branch as before.
+name: Update Instagram and publish
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check the Instagram token has been saved
+        id: check
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          if [ -n "$IG_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "::notice::No IG_TOKEN secret yet, so there is nothing to do."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 20
+
+      - name: Pull the latest Instagram posts
+        if: steps.check.outputs.ready == 'true'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node source/instagram.js || echo "::warning::Instagram could not be read. The page keeps the posts it already had."
+
+      - name: Keep the new posts in the repository
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          git config user.name "wonderlist-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source/content/instagram.json source/assets/img
+          git diff --cached --quiet || (git commit -m "Update Instagram posts" && git push)
+
+      - name: Build the site
+        if: steps.check.outputs.ready == 'true'
+        run: node source/build.js
+
+      - uses: actions/configure-pages@v5
+        if: steps.check.outputs.ready == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.check.outputs.ready == 'true'
+        with:
+          path: docs
+      - id: deploy
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/deploy-pages@v4
+
+      # GitHub switches off scheduled jobs in repositories that go quiet for 60 days. This resets that clock.
+      - name: Keep the hourly schedule switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/instagram.yml/enable" || true

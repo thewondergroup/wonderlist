@@ -46,16 +46,34 @@ The same content is published as plain JSON, so the app can read it and nothing 
 - Photos go in `source/assets/img/` and are referenced by file name in the content files.
 - Reel videos go in `source/assets/video/`. Set `"video": "file-name.mp4"` on a guide and it plays in place of the still.
 
+## The sign-up page
+
+The page where people join as a founding member or for news only. Its wording lives under `founding` in `source/content/site.json`.
+
+While `"holding"` is `true` in `site.json`, the sign-up page is the front door (`index.html`) and the guide's homepage sits at `home.html`. Set it to `false` when the guide is ready, and the guide becomes the homepage with the sign-up page at `join.html`.
+
+Sign-ups are posted to the address in `signup.endpoint` in `site.json`. Until that is set, the form sends nothing and says so. `source/signup/google-sheet.gs` is a ready-made receiver that writes each sign-up to a Google Sheet, with the steps at the top of the file. Any service that accepts a posted form (email, name, type, source, page) works too. The form cannot see the receiver's reply, so test a sign-up yourself after connecting it.
+
+Set `signup.privacyUrl` to the privacy notice and a link to it appears under the form.
+
+### Instagram posts on the sign-up page
+
+`source/instagram.js` pulls the latest posts from the Instagram account into `source/content/instagram.json` and saves their pictures into the site. It needs an access token for the account, and the steps are at the top of that file. Once real posts are in, the sign-up page shows them as a row of tiles, each opening the post. Each tile's heading is the first line of the caption, so captions that start with the place and area read best.
+
+`.github/workflows/instagram.yml` does this by itself: every hour, and whenever the site is pushed, it pulls the latest posts, rebuilds the site and publishes it. It needs two things set once, both listed at the top of that file: the token saved as a repository secret, and Pages set to publish from GitHub Actions. If Instagram cannot be reached on a run, the page keeps the posts it already had.
+
+The posts in `instagram.json` right now are samples (`"sample": true`). Samples show in the preview only; the live page shows a slow row of pictures in their place until real posts are pulled in. The script has not been run against the live account yet.
+
 ## Putting it live
 
-In the repository settings, open Pages and choose branch `main`, folder `/ (root)`.
+In the repository settings, open Pages and choose branch `main`, folder `/ (root)`. To use thewonderlist.com, enter it as the custom domain there and point the domain's DNS at GitHub Pages.
 
 Page addresses in the sitemap and in the share tags use the `url` in `source/content/site.json`. Change it there if the site lives somewhere else.
 
-While `"indexable"` is `false` in `source/content/site.json`, every page asks search engines not to list it. Set it to `true` and rebuild when the real content is in.
+While `"indexable"` is `false` in `source/content/site.json`, every page except the sign-up page asks search engines not to list it. Set it to `true` and rebuild when the real content is in.
 
 ## Before it goes public
 
 The venue descriptions, perks and practical details are sample content, and so are three of the venues. Replace them with real, agreed content first. The footer note comes from `sampleNotice` in `source/content/site.json`.
 
-The waitlist form is not connected to a mailing list yet.
+The sign-up forms are not connected to a list yet (see The sign-up page), and there is no privacy notice to link to. The founding member wording is a draft.

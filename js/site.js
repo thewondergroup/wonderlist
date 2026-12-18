@@ -21,8 +21,11 @@
   }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
-  function makeCtx(mode, base) {
+  /* While "holding" is on in site.json, the sign-up page is the front door (index.html)
+     and the guide's own homepage moves to home.html. */
+  function makeCtx(mode, base, site) {
     base = base || '';
+    var holding = !!(site && site.holding);
     return {
       mode: mode,
       base: base,
@@ -32,7 +35,8 @@
           if (slug) return '#' + route + '-' + slug;
           return '#' + route;
         }
-        if (route === 'home') return base + 'index.html';
+        if (route === 'home') return base + (holding ? 'home.html' : 'index.html');
+        if (route === 'join') return base + (holding ? 'index.html' : 'join.html');
         if (route === 'place') return base + 'places/' + slug + '.html';
         if (route === 'guide') return base + 'guides/' + slug + '.html';
         if (route === 'area' || route === 'occasion' || route === 'category' || route === 'feature') return base + 'london/' + slug + '.html';
@@ -148,7 +152,7 @@
       '<nav class="nav nav-r" aria-label="Membership">' +
       '<button type="button" class="nav-btn" data-menu-toggle data-menu-search aria-expanded="false" aria-controls="site-menu">' +
       '<svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search</button>' +
-      a('my-list', 'My List<span class="save-count" data-save-count></span>') + a('gold', 'Gold Card', 'is-gold') + '<a class="btn btn-sm" href="' + ctx.link('gold') + '">Join the list</a></nav>' +
+      a('my-list', 'My List<span class="save-count" data-save-count></span>') + a('gold', 'Gold Card', 'is-gold') + '<a class="btn btn-sm" href="' + ctx.link('join') + '">Join the list</a></nav>' +
       '<button type="button" class="m-btn m-btn-r" data-menu-toggle data-menu-search aria-expanded="false" aria-controls="site-menu">Search</button>' +
       '</div>' + menu + '</header>' +
       '<nav class="tabs" aria-label="Sections">' + a('guides', 'Guides') + a('places', 'Places') + a('roulette', 'Roulette') + a('my-list', 'My List') + a('gold', 'Gold', 'is-gold') + '</nav>';
@@ -159,7 +163,7 @@
     return '<footer class="foot"><div class="wrap">' +
       '<div class="follow"><div><p class="kicker">Follow the list</p><h2>' + esc(s.followers) + ' people get our picks first</h2></div>' +
       '<div class="follow-actions"><a class="btn btn-fill" href="https://www.instagram.com/' + esc(s.instagram) + '/">Instagram</a>' +
-      '<a class="btn" href="' + ctx.link('gold') + '">Join the list</a></div></div>' +
+      '<a class="btn" href="' + ctx.link('join') + '">Join the list</a></div></div>' +
       '<div class="foot-in">' +
       '<div><a class="brand" href="' + ctx.link('home') + '">' + logo() + '<span class="wordmark">The Wonder List</span></a>' +
       '<p class="foot-about">' + esc(s.tagline) + '. Where to eat, drink and stay, chosen by people who go out for a living.</p></div>' +
@@ -250,8 +254,9 @@
   }
 
   function waitlist() {
-    return '<form class="waitlist" data-waitlist novalidate>' +
+    return '<form class="waitlist" data-signup novalidate>' +
       '<label for="wl-email">Be first to hear when Gold Card membership opens.</label>' +
+      '<input type="hidden" name="type" value="news">' + honeypot() +
       '<div class="field"><input id="wl-email" name="email" type="email" autocomplete="email" placeholder="Email address" required>' +
       '<button class="btn btn-fill" type="submit">Join the list</button></div>' +
       '<p class="form-msg" role="status" aria-live="polite"></p></form>';
@@ -261,7 +266,7 @@
     var g = data.site.gold;
     return '<div class="grid gold-band">' +
       '<div class="cell span-4 gold-lead"><p class="kicker">Gold Card</p><h2>' + esc(g.title) + '</h2><p>' + esc(g.intro) + '</p>' +
-      '<div><a class="btn btn-fill" href="' + ctx.link('gold') + '">Join the list</a></div></div>' +
+      '<div><a class="btn btn-fill" href="' + ctx.link('join') + '">Become a founding member</a></div></div>' +
       g.benefits.map(function (b) { return '<div class="cell"><h3>' + esc(b.title) + '</h3><p>' + esc(b.text) + '</p></div>'; }).join('') + '</div>';
   }
 
@@ -455,7 +460,7 @@
       fact('Open', esc(p.hours)) +
       fact('Dress', esc(p.dress)) +
       fact('Good for', p.occasions.map(function (o) { return '<a href="' + ctx.link('occasion', slugify(o)) + '">' + esc(o) + '</a>'; }).join(', ')) +
-      fact('Gold Card perk', p.perk ? esc(p.perk) + '. Show your card when you arrive. <a href="' + ctx.link('gold') + '">Join the list</a>' : '') +
+      fact('Gold Card perk', p.perk ? esc(p.perk) + '. Show your card when you arrive. <a href="' + ctx.link('join') + '">Join the list</a>' : '') +
       '</dl></div>' +
       '<div><div class="actions" style="grid-template-columns:repeat(' + (p.phone ? 3 : 2) + ',1fr)">' +
       (p.bookingUrl ? '<a href="' + esc(p.bookingUrl) + '">Book</a>' : '<span>Book</span>') +
@@ -570,6 +575,138 @@
       '<div class="grid">' + data.places.filter(function (p) { return p.perk; }).slice(0, 4).map(function (p) { return placeCard(ctx, data, p); }).join('') + '</div></div></section>';
   }
 
+  /* ---------- the sign-up page ---------- */
+
+  /* A field people never see. Anything that fills it in is a bot, and is dropped. */
+  function honeypot() {
+    return '<div class="hp" aria-hidden="true"><label>Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>';
+  }
+
+  function clip(text, max) {
+    text = String(text);
+    if (text.length <= max) return text;
+    var cut = text.slice(0, max - 1), sp = cut.lastIndexOf(' ');
+    return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, '') + '\u2026';
+  }
+
+  /* Instagram posts to show: none on the live site while they are only samples. */
+  function shownPosts(ctx, data) {
+    var ig = data.instagram || { posts: [] };
+    return ig.sample && ctx.mode !== 'app' ? [] : (ig.posts || []);
+  }
+  /* A post's heading and one line under it, from the first two lines of its caption. */
+  function postText(po) {
+    var lines = String(po.caption || '').split(/\n+/).map(function (l) { return l.replace(/#[^\s#]+/g, '').trim(); }).filter(Boolean);
+    return { head: clip(lines[0] || 'On Instagram', 64), sub: clip(lines[1] || '', 96) };
+  }
+
+  function join(ctx, data) {
+    var s = data.site, f = s.founding, c = f.choices, holding = !!s.holding;
+    var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
+    var privacy = s.signup && s.signup.privacyUrl ? ' <a href="' + esc(s.signup.privacyUrl) + '">Privacy</a>' : '';
+    function choice(id, on) {
+      var o = c[id];
+      return '<label><input type="radio" name="type" value="' + id + '"' + (on ? ' checked' : '') +
+        ' data-button="' + esc(o.button) + '"><span>' + esc(o.label) + '</span></label>';
+    }
+
+    var top = '<header class="jn-top"><div class="wrap jn-top-in">' +
+      '<span class="jn-top-l">' + (holding ? '' : '<a class="jn-top-link" href="' + ctx.link('home') + '">The guide</a>') + '</span>' +
+      '<a class="brand" href="' + ctx.link('join') + '" aria-label="The Wonder List">' + logo() + '<span class="wordmark">The Wonder List</span></a>' +
+      '<span class="jn-top-r"><a class="jn-top-link" href="' + insta + '">@' + esc(s.instagram) + '</a></span>' +
+      '</div></header>';
+
+    // Three reel-format pictures, the middle one in front. Each cross-fades through its own stills,
+    // and the middle one names a perk with each picture.
+    function shot(cls, list) {
+      return '<div class="jn-shot ' + cls + '" style="--n:' + list.length + '">' + list.map(function (it, i) {
+        var im = typeof it === 'string' ? { image: it } : it;
+        return '<figure style="--i:' + i + '"><img src="' + ctx.img(im.image) + '" alt="' + (im.alt && i === 0 ? esc(im.alt) : '') + '">' +
+          (im.tag ? '<figcaption>' + perkPill(im.tag) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+    }
+    var trio = '<div class="jn-trio" data-trio>' + shot('jn-shot-l', f.shots.left) + shot('jn-shot-m', f.shots.main) + shot('jn-shot-r', f.shots.right) + '</div>';
+
+    var form = '<form class="jn-form" data-signup data-signup-full novalidate>' +
+      '<fieldset class="jn-seg"><legend class="sr">What would you like?</legend>' + choice('founding', true) + choice('news', false) + '</fieldset>' +
+      '<div class="jn-fields">' +
+      '<label class="jn-field"><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
+      '<label class="jn-field"><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+      '</div>' + honeypot() +
+      '<button class="btn btn-fill jn-submit" type="submit" data-signup-button>' + esc(c.founding.button) + '</button>' +
+      '<p class="form-msg" role="alert"></p>' +
+      '<p class="jn-small">Free to join. ' + esc(s.followers) + ' already follow <a href="' + insta + '">@' + esc(s.instagram) + '</a>. Unsubscribe from any email.' + privacy + '</p>' +
+      '</form>' +
+      '<div class="jn-done" data-signup-done hidden tabindex="-1">' +
+      '<h2 data-done-title></h2><p data-done-text></p>' +
+      '<p class="jn-note" data-signup-note hidden>Preview only. The form is not connected to a list yet, so this sign-up was not saved.</p>' +
+      '<div class="jn-done-actions"><a class="btn btn-fill" href="' + insta + '">Follow on Instagram</a>' +
+      '<button type="button" class="btn" data-copy="' + esc(s.url) + '">Copy the link to share</button></div></div>';
+
+    var headline = '<h1>' + f.headline.map(function (l, i) { return '<span' + (i ? ' class="jn-h1-second"' : '') + '>' + esc(l) + '</span>'; }).join(' ') + '</h1>';
+    var tick = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var points = '<ul class="jn-points">' + f.points.map(function (pt) {
+      return '<li' + (pt.founding ? ' data-founding-only' : '') + '>' + tick + '<span>' + esc(pt.text) + '</span></li>';
+    }).join('') + '</ul>';
+
+    var hero = '<section class="jn-hero">' +
+      '<div class="jn-ambient" aria-hidden="true"><img src="' + ctx.img(f.image) + '" alt=""></div>' +
+      '<div class="wrap jn-hero-in">' +
+      trio +
+      '<div class="jn-pitch"><p class="jn-eyebrow">' + esc(f.eyebrow) + '</p>' + headline + points + form + '</div>' +
+      '</div></section>';
+
+    // The latest from Instagram. A carousel post is a list: its tile opens the slides right here,
+    // and the last slide is the sign-up. Reels and single photos open on Instagram.
+    // Sample posts only ever show in the preview. Without posts, a slow row of pictures takes their place.
+    var posts = shownPosts(ctx, data);
+    var strip, viewer = '';
+    if (posts.length) {
+      strip = '<section class="jn-posts-sec"><div class="wrap"><div class="jn-posts-head"><h2>' + esc(f.postsTitle) + '</h2>' +
+        '<div class="rail-nav"><button type="button" class="rail-btn" data-rail-prev aria-label="Previous">&#8592;</button>' +
+        '<button type="button" class="rail-btn" data-rail-next aria-label="More">&#8594;</button>' +
+        '<a class="text-link" href="' + insta + '">@' + esc(s.instagram) + '</a></div></div></div>' +
+        '<div class="rail" data-rail tabindex="0" role="group" aria-label="Latest from Instagram">' + posts.map(function (po, i) {
+          var t = postText(po), n = (po.slides || []).length;
+          return '<div class="rail-card jn-post"><a href="' + esc(po.permalink) + '"' + (n > 1 ? ' data-list="' + i + '"' : '') + '>' +
+            '<img src="' + ctx.img(po.image) + '" alt="" loading="lazy">' +
+            (n > 1 ? '<span class="jn-post-count"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="9" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 2.2h7.3c.8 0 1.5.7 1.5 1.5V12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' + n + '<span class="sr"> slides</span></span>' :
+              po.type === 'VIDEO' ? '<span class="jn-post-play" aria-hidden="true"></span>' : '') +
+            '<span class="jn-post-text"><strong>' + esc(t.head) + '</strong>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '') +
+            (n > 1 ? '<em>See the list</em>' : '') + '</span></a></div>';
+        }).join('') + '</div>' +
+        (data.instagram.sample ? '<div class="wrap"><p class="jn-posts-note">Sample lists. The live page shows the latest carousels from @' + esc(s.instagram) + ' here.</p></div>' : '') +
+        '</section>';
+      viewer = '<dialog class="jn-viewer" data-viewer aria-labelledby="jn-viewer-title"><div class="jn-viewer-in">' +
+        '<div class="jn-viewer-head"><div><h2 id="jn-viewer-title" data-viewer-title></h2><p data-viewer-sub></p></div>' +
+        '<button type="button" class="jn-viewer-close" data-viewer-close aria-label="Close">&#215;</button></div>' +
+        '<div class="jn-viewer-track" data-viewer-track tabindex="0"></div>' +
+        '<div class="jn-viewer-foot"><button type="button" class="rail-btn" data-viewer-prev aria-label="Previous slide">&#8592;</button>' +
+        '<span class="jn-viewer-count" data-viewer-count aria-live="polite"></span>' +
+        '<button type="button" class="rail-btn" data-viewer-next aria-label="Next slide">&#8594;</button>' +
+        '<a class="text-link" data-viewer-link href="' + insta + '">See it on Instagram</a></div>' +
+        '</div></dialog>';
+    } else {
+      var tiles = f.strip.map(function (im) { return '<span class="jn-strip-tile"><img src="' + ctx.img(im) + '" alt="" loading="lazy"></span>'; }).join('');
+      strip = '<section class="jn-strip-sec" aria-label="' + esc(f.stripTitle) + '"><p class="jn-strip-title">' + esc(f.stripTitle) + '</p>' +
+        '<div class="jn-strip" aria-hidden="true"><div class="jn-strip-run">' + tiles + tiles + '</div></div></section>';
+    }
+
+    var faq = '<section class="jn-faq-sec"><div class="wrap jn-faq">' +
+      f.faq.map(function (q) { return '<details><summary>' + esc(q.q) + '</summary><p>' + esc(q.a) + '</p></details>'; }).join('') +
+      '</div></section>';
+
+    var foot = '<footer class="jn-foot"><div class="wrap jn-foot-in">' +
+      '<span>Part of ' + esc(s.parent) + '</span>' +
+      '<span><a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></span>' +
+      '<span><a href="' + insta + '">Instagram</a>' + (privacy ? ' ' + privacy : '') + '</span>' +
+      '</div></footer>';
+
+    var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(c.founding.button) + '</button></div>';
+
+    return '<div class="jn">' + top + '<main>' + hero + strip + faq + '</main>' + foot + bar + viewer + '</div>';
+  }
+
   /* The page to put in the Instagram bio. */
   function links(ctx, data) {
     var feat = data.guides.filter(function (g) { return g.featured; })[0] || data.guides[0];
@@ -581,7 +718,8 @@
       item(ctx.link('roulette'), 'Roulette', 'Let us plan your evening') +
       rest.map(function (g) { return item(ctx.link('guide', g.slug), g.kicker, g.title); }).join('') +
       item(ctx.link('places'), 'The full list', 'Browse all ' + data.places.length + ' places') +
-      item(ctx.link('gold'), 'Gold Card', 'Become a member') +
+      item(ctx.link('join'), 'The relaunch', 'Become a founding member') +
+      item(ctx.link('gold'), 'Gold Card', 'What members get') +
       '</div></div>';
   }
 
@@ -618,6 +756,10 @@
     else if (route.name === 'guides') { body = guides(ctx, data); title = 'Guides | ' + s.name; desc = 'Monthly edits and lists for every kind of evening.'; }
     else if (route.name === 'roulette') { body = roulette(ctx, data); title = 'Roulette | ' + s.name; desc = 'Tell us the mood and The Wonder List will plan your evening.'; }
     else if (route.name === 'gold') { body = gold(ctx, data); title = 'The Gold Card | ' + s.name; desc = s.gold.intro; }
+    else if (route.name === 'join') {
+      meta.faq = s.founding.faq;
+      return { title: s.founding.title + ' | ' + s.name, description: s.founding.summary, item: { image: s.founding.image }, meta: meta, html: join(ctx, data) };
+    }
     else if (route.name === 'my-list') { body = mylist(ctx, data); title = 'My List | ' + s.name; desc = 'Places you have saved on The Wonder List.'; }
     else if (route.name === 'links') { body = links(ctx, data); title = 'Start here | ' + s.name; active = ''; }
     else if (route.name === 'place' && (item = byslug(data.places, route.slug))) {
@@ -913,25 +1055,168 @@
       spin();
     }
 
-    // Waitlist: not connected to a mailing list yet
-    each('[data-waitlist]', function (form) {
+    // Sign-up forms. They post to the address in site.json (signup.endpoint); until that is set nothing is sent.
+    var endpoint = data.site.signup && data.site.signup.endpoint;
+    var live = !!endpoint && ctx && ctx.mode !== 'app';
+    function send(fields) {
+      if (!live) return Promise.resolve(false);
+      var body = new URLSearchParams(fields);
+      return fetch(endpoint, { method: 'POST', mode: 'no-cors', body: body }).then(function () { return true; });
+    }
+    function source() {
+      try { var q = new URLSearchParams(location.search); return q.get('ref') || q.get('utm_source') || document.referrer || ''; } catch (e) { return ''; }
+    }
+    each('[data-signup]', function (form) {
+      var full = form.hasAttribute('data-signup-full');
+      var msg = form.querySelector('.form-msg'), button = form.querySelector('button[type="submit"]');
+      var done = full ? form.parentNode.querySelector('[data-signup-done]') : null;
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var input = form.querySelector('input'), msg = form.querySelector('.form-msg');
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.value.trim())) {
-          msg.textContent = 'Please enter a valid email address.';
-          input.focus();
+        var email = form.elements.email, name = form.elements.name;
+        var typeEl = form.querySelector('input[name="type"]:checked') || form.elements.type;
+        var type = typeEl && typeEl.value === 'founding' ? 'founding' : 'news';
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) {
+          msg.textContent = 'Enter your email address, for example name@example.com.';
+          email.focus();
           return;
         }
-        msg.textContent = 'Thank you. This preview is not connected to the mailing list yet, so nothing has been sent.';
+        var first = name ? name.value.trim() : '';
+        var trap = form.elements.company && form.elements.company.value;
+        var label = button.textContent;
+        msg.textContent = '';
+        button.disabled = true; button.textContent = 'Sending';
+        (trap ? Promise.resolve(true) : send({ email: email.value.trim(), name: first, type: type, source: source(), page: location.pathname }))
+          .then(function (saved) {
+            button.disabled = false; button.textContent = label;
+            if (saved) { try { localStorage.setItem('wl-joined', type); } catch (err) {} }
+            if (!full) {
+              msg.textContent = saved ? 'Thank you. You are on the list.' : 'Thank you. This preview is not connected to the mailing list yet, so nothing has been sent.';
+              if (saved) form.reset();
+              return;
+            }
+            var copy = data.site.founding.choices[type];
+            done.querySelector('[data-done-title]').textContent = copy.done + (first ? ', ' + first : '') + '.';
+            done.querySelector('[data-done-text]').textContent = copy.doneText;
+            done.querySelector('[data-signup-note]').hidden = !!saved;
+            form.hidden = true; done.hidden = false;
+            form.parentNode.classList.add('is-done');
+            var bar = rootEl.querySelector('[data-join-bar]');
+            if (bar) bar.hidden = true;
+            done.focus({ preventScroll: true });
+            if (done.getBoundingClientRect().top < 0 || done.getBoundingClientRect().bottom > window.innerHeight) done.scrollIntoView({ block: 'center' });
+          })
+          .catch(function () {
+            button.disabled = false; button.textContent = label;
+            msg.textContent = 'That did not send. Check your connection and try again, or email ' + data.site.email + '.';
+          });
       });
     });
+
+    // The sign-up page
+    var fullForm = rootEl.querySelector('[data-signup-full]');
+    if (fullForm) {
+      var nameIn = fullForm.elements.name, submit = fullForm.querySelector('[data-signup-button]');
+      each('input[name="type"]', function (radio) {
+        radio.addEventListener('change', function () {
+          if (!radio.checked) return;
+          submit.textContent = radio.getAttribute('data-button');
+          each('[data-founding-only]', function (li) { li.classList.toggle('is-off', radio.value === 'news'); });
+        });
+      }, fullForm);
+
+      // The pictures shift a little against each other as the pointer moves across them.
+      var trio = rootEl.querySelector('[data-trio]');
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (trio && fine && !calm) {
+        var hero = trio.parentNode.parentNode;
+        hero.addEventListener('pointermove', function (e) {
+          var r = hero.getBoundingClientRect();
+          trio.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          trio.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        });
+        hero.addEventListener('pointerleave', function () { trio.style.removeProperty('--px'); trio.style.removeProperty('--py'); });
+      }
+
+      function jump() {
+        var target = fullForm.hidden ? fullForm.parentNode : fullForm;
+        target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+        if (!fullForm.hidden) window.setTimeout(function () { nameIn.focus({ preventScroll: true }); }, calm ? 0 : 500);
+      }
+      each('[data-join-jump]', function (b) { b.addEventListener('click', jump); });
+
+      // On a phone, a button stays within reach once the form has scrolled away.
+      var bar = rootEl.querySelector('[data-join-bar]');
+      if (bar && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          bar.hidden = entries[0].isIntersecting || fullForm.hidden;
+        }, { threshold: 0 }).observe(fullForm);
+      }
+
+      // Lists: a carousel opens here as a row of slides to swipe, ending on the sign-up.
+      var viewer = rootEl.querySelector('[data-viewer]');
+      if (viewer && viewer.showModal) {
+        var vTrack = viewer.querySelector('[data-viewer-track]'), vCount = viewer.querySelector('[data-viewer-count]');
+        var vPosts = shownPosts(ctx, data), vEnd = data.site.founding.listEnd, vTotal = 0;
+        var vAt = function () {
+          var first = vTrack.children[0], second = vTrack.children[1];
+          var step = second ? second.offsetLeft - first.offsetLeft : 1;
+          return Math.max(0, Math.min(vTotal - 1, Math.round(vTrack.scrollLeft / step)));
+        };
+        var vShow = function () { var i = vAt(); vCount.textContent = i >= vTotal - 1 ? 'Sign up' : (i + 1) + ' of ' + (vTotal - 1); };
+        var vGo = function (dir) {
+          var to = vTrack.children[Math.max(0, Math.min(vTotal - 1, vAt() + dir))];
+          if (to) vTrack.scrollTo({ left: to.offsetLeft - vTrack.children[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+        };
+        var vClose = function () { if (viewer.open) viewer.close(); };
+        each('[data-list]', function (link) {
+          link.addEventListener('click', function (e) {
+            var po = vPosts[+link.getAttribute('data-list')];
+            if (!po) return;
+            e.preventDefault();
+            var t = postText(po);
+            viewer.querySelector('[data-viewer-title]').textContent = t.head;
+            viewer.querySelector('[data-viewer-sub]').textContent = t.sub;
+            viewer.querySelector('[data-viewer-link]').href = po.permalink;
+            vTrack.innerHTML = po.slides.map(function (im, i) {
+              return '<figure class="jn-slide"><img src="' + ctx.img(im) + '" alt="' + esc(t.head) + ', slide ' + (i + 1) + '"></figure>';
+            }).join('') + '<div class="jn-slide jn-slide-end"><p class="jn-slide-end-title">' + esc(vEnd.title) + '</p><p>' + esc(vEnd.text) + '</p>' +
+              '<button type="button" class="btn btn-fill" data-viewer-join>' + esc(data.site.founding.choices.founding.button) + '</button></div>';
+            vTotal = vTrack.children.length;
+            document.documentElement.style.overflow = 'hidden';
+            viewer.showModal();
+            vTrack.scrollLeft = 0; vShow(); vTrack.focus();
+          });
+        });
+        vTrack.addEventListener('scroll', vShow, { passive: true });
+        vTrack.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('[data-viewer-join]')) { vClose(); jump(); }
+        });
+        viewer.querySelector('[data-viewer-prev]').addEventListener('click', function () { vGo(-1); });
+        viewer.querySelector('[data-viewer-next]').addEventListener('click', function () { vGo(1); });
+        viewer.querySelector('[data-viewer-close]').addEventListener('click', vClose);
+        viewer.addEventListener('click', function (e) { if (e.target === viewer) vClose(); });
+        viewer.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); vGo(1); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); vGo(-1); }
+        });
+        viewer.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+      }
+
+      each('[data-copy]', function (b) {
+        b.addEventListener('click', function () {
+          var url = b.getAttribute('data-copy'), ok = function () { b.textContent = 'Link copied'; }, no = function () { b.textContent = url.replace(/^https?:\/\//, ''); };
+          try { navigator.clipboard.writeText(url).then(ok, no); } catch (err) { no(); }
+        });
+      });
+    }
   }
 
   function start(data) {
-    var ctx = makeCtx('app', ''), app = document.getElementById('app');
+    var ctx = makeCtx('app', '', data.site), app = document.getElementById('app');
     function go() {
-      var out = render(ctx, data, parse(location.hash));
+      var bare = !location.hash || location.hash === '#';
+      var out = render(ctx, data, bare && data.site.holding ? { name: 'join' } : parse(location.hash));
       app.innerHTML = out.html;
       document.title = out.title;
       mount(app, data, ctx);
