@@ -111,6 +111,10 @@ the video for some reels (those with licensed music, for one); those show their 
 - **Pictures.** The other ten are the Instagram lists (covers first, then second slides), newest first, so they
   change by themselves. Each has a small mark (stacked squares for a list, a triangle for a reel) and shows the
   list's name on hover. A list opens in the viewer; a reel opens on Instagram.
+- **Opening a list.** A list opens over the page on the slide that was chosen: that slide in the middle and
+  lit, its neighbours dimmed (choose one to move to it). Arrows beside the slide and the arrow keys on a
+  computer, a swipe on a phone; Escape, the cross or the phone's back button close it. The last card is a short
+  sign-up form (wording under `founding.listEnd`). The sign-up page opens lists the same way.
 - **Movement.** What is in each tile slides up from behind its own bottom edge, each tile after its own wait,
   on load and on scroll.
 - **Layout.** Tiles pack themselves (`grid-auto-flow: dense`) and rows have a set height, so there are no holes

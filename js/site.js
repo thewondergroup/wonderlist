@@ -807,7 +807,7 @@
       posts.forEach(function (po, i) {
         var slides = po.slides && po.slides.length ? po.slides : [po.image];
         if (used[i] && depth === 0) return;
-        if (depth < slides.length) { more = true; pics.push({ img: slides[depth], po: po, i: i, n: slides.length }); }
+        if (depth < slides.length) { more = true; pics.push({ img: slides[depth], po: po, i: i, n: slides.length, d: depth }); }
       });
       depth++;
     }
@@ -817,7 +817,7 @@
       if (!t) return '<div class="mz-cell' + (big ? ' mz-big' : '') + '"></div>';
       var head = postText(t.po).head, list = t.n > 1;
       return '<a class="mz-cell mz-pic' + (big ? ' mz-big' : '') + '" href="' + esc(t.po.permalink) + '"' +
-        (list ? ' data-list="' + t.i + '"' : ' target="_blank" rel="noopener"') + '>' +
+        (list ? ' data-list="' + t.i + '" data-slide="' + (t.d || 0) + '"' : ' target="_blank" rel="noopener"') + '>' +
         '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (eager ? 'eager' : 'lazy') + '">' +
         (t.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(t.po.video) + '" aria-hidden="true"></video>' : '') +
         '<span class="mz-mark">' + (t.reel ? play : list ? stack : '') + '</span>' +
@@ -1507,26 +1507,30 @@
 
       // The short forms in the grid: check the email there, then pass what was typed to the full form in the
       // window, which sends it and shows the thank-you.
+      var quickSubmit = function (q) {
+        var qMsg = q.querySelector('.form-msg'), qEmail = q.elements.email;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(qEmail.value.trim())) {
+          qMsg.textContent = 'Enter your email address.';
+          qEmail.focus();
+          return;
+        }
+        qMsg.textContent = '';
+        if (!fullForm.hidden) {
+          fullForm.elements.email.value = qEmail.value.trim();
+          if (q.elements.name.value.trim()) nameIn.value = q.elements.name.value.trim();
+          if (q.elements.phone && q.elements.phone.value.trim()) fullForm.elements.phone.value = q.elements.phone.value.trim();
+        }
+        // Typed at the end of a list: the list closes first, so the thank-you can be seen.
+        var openList = rootEl.querySelector('[data-viewer]');
+        if (openList && openList.open) openList.close();
+        if (joinDialog) { if (!joinDialog.open) joinDialog.showModal(); }
+        else if (fullForm.scrollIntoView) (fullForm.hidden ? fullForm.parentNode : fullForm).scrollIntoView({ block: 'center' });
+        if (!fullForm.hidden) {
+          if (fullForm.requestSubmit) fullForm.requestSubmit(submit); else submit.click();
+        }
+      };
       each('[data-quick]', function (q) {
-        q.addEventListener('submit', function (e) {
-          e.preventDefault();
-          var qMsg = q.querySelector('.form-msg'), qEmail = q.elements.email;
-          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(qEmail.value.trim())) {
-            qMsg.textContent = 'Enter your email address.';
-            qEmail.focus();
-            return;
-          }
-          qMsg.textContent = '';
-          if (!fullForm.hidden) {
-            fullForm.elements.email.value = qEmail.value.trim();
-            if (q.elements.name.value.trim()) nameIn.value = q.elements.name.value.trim();
-            if (q.elements.phone && q.elements.phone.value.trim()) fullForm.elements.phone.value = q.elements.phone.value.trim();
-          }
-          if (joinDialog && !joinDialog.open) joinDialog.showModal();
-          if (!fullForm.hidden) {
-            if (fullForm.requestSubmit) fullForm.requestSubmit(submit); else submit.click();
-          }
-        });
+        q.addEventListener('submit', function (e) { e.preventDefault(); quickSubmit(q); });
       });
 
       // Reels in the grid play, silently, only while they are on screen.
@@ -1572,11 +1576,22 @@
           var step = second ? second.offsetLeft - first.offsetLeft : 1;
           return Math.max(0, Math.min(vTotal - 1, Math.round(vTrack.scrollLeft / step)));
         };
-        var vShow = function () { var i = vAt(); vCount.textContent = i >= vTotal - 1 ? 'Sign up' : (i + 1) + ' of ' + (vTotal - 1); };
-        var vGo = function (dir) {
-          var to = vTrack.children[Math.max(0, Math.min(vTotal - 1, vAt() + dir))];
-          if (to) vTrack.scrollTo({ left: to.offsetLeft - vTrack.children[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' });
+        var vPrev = viewer.querySelector('[data-viewer-prev]'), vNext = viewer.querySelector('[data-viewer-next]');
+        // The slide in the middle is the one being read: it is lit, its neighbours are dimmed.
+        var vShow = function () {
+          var i = vAt();
+          vCount.textContent = i >= vTotal - 1 ? 'Sign up' : (i + 1) + ' of ' + (vTotal - 1);
+          for (var k = 0; k < vTrack.children.length; k++) vTrack.children[k].classList.toggle('is-on', k === i);
+          vPrev.disabled = i === 0;
+          vNext.disabled = i >= vTotal - 1;
         };
+        var vTo = function (i, atOnce) {
+          var to = vTrack.children[Math.max(0, Math.min(vTotal - 1, i))];
+          if (to) vTrack.scrollTo({ left: to.offsetLeft - vTrack.children[0].offsetLeft, behavior: calm || atOnce ? 'auto' : 'smooth' });
+        };
+        var vGo = function (dir) { vTo(vAt() + dir); };
+        // The phone's back button closes the list, where it would otherwise leave the page.
+        var vBack = false;
         var vClose = function () { if (viewer.open) viewer.close(); };
         each('[data-list]', function (link) {
           link.addEventListener('click', function (e) {
@@ -1587,20 +1602,42 @@
             viewer.querySelector('[data-viewer-title]').textContent = t.head;
             viewer.querySelector('[data-viewer-sub]').textContent = t.sub;
             viewer.querySelector('[data-viewer-link]').href = po.permalink;
+            var vJoined = !rootEl.querySelector('[data-signup]') || rootEl.querySelector('[data-signup]').hidden;
             vTrack.innerHTML = po.slides.map(function (im, i) {
               return '<figure class="jn-slide"><img src="' + ctx.img(im) + '" alt="' + esc(t.head) + ', slide ' + (i + 1) + '"></figure>';
-            }).join('') + '<div class="jn-slide jn-slide-end"><p class="jn-slide-end-title">' + esc(vEnd.title) + '</p><p>' + esc(vEnd.text) + '</p>' +
-              '<button type="button" class="btn btn-fill" data-viewer-join>' + esc(data.site.founding.choices.founding.button) + '</button></div>';
+            }).join('') + '<div class="jn-slide jn-slide-end">' + (vJoined ? '<p class="jn-slide-end-title">' + esc(vEnd.member) + '</p>' :
+              '<p class="jn-slide-end-title">' + esc(vEnd.title) + '</p><p>' + esc(vEnd.text) + '</p>' +
+              '<form class="mz-quick" data-quick novalidate>' +
+              '<label><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
+              '<label><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+              '<button type="submit" class="mz-btn mz-btn-solid">' + esc(data.site.founding.choices.founding.button) + '</button>' +
+              '<p class="form-msg" role="alert"></p></form>') + '</div>';
             vTotal = vTrack.children.length;
             document.documentElement.style.overflow = 'hidden';
             viewer.showModal();
-            vTrack.scrollLeft = 0; vShow(); vTrack.focus();
+            try { history.pushState({ wlList: true }, ''); vBack = true; } catch (err) { vBack = false; }
+            // Open on the slide that was chosen, not always on the cover.
+            vTo(Math.min(+link.getAttribute('data-slide') || 0, po.slides.length - 1), true);
+            vShow(); vTrack.focus({ preventScroll: true });
           });
         });
         vTrack.addEventListener('scroll', vShow, { passive: true });
         vTrack.addEventListener('click', function (e) {
-          if (e.target.closest && e.target.closest('[data-viewer-join]')) { vClose(); jump(); }
+          if (!e.target.closest) return;
+          if (e.target.closest('[data-viewer-join]')) { vClose(); jump(); return; }
+          // Choosing a dimmed slide brings it to the middle; choosing the lit one moves on to the next.
+          var slide = e.target.closest('.jn-slide');
+          if (!slide) return;
+          var k = [].indexOf.call(vTrack.children, slide), last = slide.classList.contains('jn-slide-end');
+          if (k !== vAt()) vTo(k); else if (!last) vTo(k + 1);
         });
+        viewer.addEventListener('submit', function (e) {
+          var q = e.target.closest && e.target.closest('[data-quick]');
+          if (!q) return;
+          e.preventDefault();
+          if (quickSubmit) quickSubmit(q);
+        });
+        window.addEventListener('popstate', function () { if (viewer.open) { vBack = false; viewer.close(); } });
         viewer.querySelector('[data-viewer-prev]').addEventListener('click', function () { vGo(-1); });
         viewer.querySelector('[data-viewer-next]').addEventListener('click', function () { vGo(1); });
         viewer.querySelector('[data-viewer-close]').addEventListener('click', vClose);
@@ -1609,7 +1646,10 @@
           if (e.key === 'ArrowRight') { e.preventDefault(); vGo(1); }
           if (e.key === 'ArrowLeft') { e.preventDefault(); vGo(-1); }
         });
-        viewer.addEventListener('close', function () { document.documentElement.style.overflow = ''; });
+        viewer.addEventListener('close', function () {
+          document.documentElement.style.overflow = '';
+          if (vBack) { vBack = false; history.back(); }
+        });
       }
 
       each('[data-copy]', function (b) {

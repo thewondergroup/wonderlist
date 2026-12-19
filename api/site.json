@@ -217,7 +217,8 @@
     },
     "listEnd": {
       "title": "Get the next list first.",
-      "text": "It is free. Every new list lands in your inbox, with discounts and perks."
+      "text": "Every new list lands in your inbox, with perks only members get.",
+      "member": "You are on the list. The next one is on its way."
     },
     "deckLabel": "The latest lists",
     "freeLine": "Free to join. No card details, no charges.",

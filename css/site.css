@@ -1549,3 +1549,41 @@ a.mz-text:hover p { color: var(--gold); }
   .mz-pitch p { font-size: 16px; }
   .mz-quick-h { margin-bottom: 6px; font-size: 17px; }
 }
+
+/* ---------- Opening a list ----------
+   One slide in the middle, as big as the screen allows, lit; its neighbours dimmed at the sides and chosen
+   with a click. A slim title bar, so the pictures get the room. Arrows sit beside the slide on a computer;
+   on a phone you swipe. The last card is the sign-up itself. */
+.jn-viewer { --sw: min(90vw, calc(min(100vh - 150px, 800px) * 0.8)); }
+@supports (height: 100dvh) { .jn-viewer { --sw: min(90vw, calc(min(100dvh - 150px, 800px) * 0.8)); } }
+.jn-viewer-in { position: relative; gap: clamp(10px, 1.8vh, 18px); padding: 14px 0; }
+.jn-viewer-head { align-items: center; width: min(100% - 32px, max(var(--sw), 560px)); }
+.jn-viewer-head h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(20px, 2.2vw, 30px); }
+.jn-viewer-head p { display: none; }
+.jn-viewer-track { gap: 12px; }
+.jn-slide { border-radius: 4px; opacity: 0.35; cursor: pointer; transition: opacity 0.35s ease; }
+.jn-slide.is-on { opacity: 1; }
+.jn-slide-end.is-on { cursor: default; }
+.jn-slide-end .mz-quick { width: min(100%, 300px); margin-top: 6px; }
+.jn-slide-end .mz-quick .form-msg { max-width: none; }
+.rail-btn:disabled { opacity: 0.22; pointer-events: none; }
+@media (min-width: 761px) {
+  .jn-viewer-foot .rail-btn { position: absolute; top: 50%; z-index: 2; width: 54px; height: 54px; margin-top: -27px; font-size: 22px; background: rgba(10,9,8,0.72); }
+  .jn-viewer-foot .rail-btn:hover { background: var(--gold); }
+  .jn-viewer-foot [data-viewer-prev] { left: max(14px, calc(50% - var(--sw) / 2 - 82px)); }
+  .jn-viewer-foot [data-viewer-next] { right: max(14px, calc(50% - var(--sw) / 2 - 82px)); }
+}
+@media (max-width: 760px) {
+  .jn-viewer-track { gap: 9px; }
+  .jn-viewer-foot .rail-btn { display: none; }
+  .jn-viewer-foot .text-link { flex-basis: auto; margin: 0 0 0 12px; }
+  .jn-slide-end { gap: 12px; padding: 20px; }
+}
+/* On the grid page it wears the grid's lettering and square corners */
+.mz .jn-viewer { background: #0d0d0d; }
+.mz .jn-viewer-head h2 { font-style: normal; font-weight: 300; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.25; letter-spacing: 0.05em; }
+.mz .jn-slide { border-radius: 0; }
+.mz .jn-slide-end { border-color: var(--mz-line); background: #151515; }
+.mz .jn-slide-end-title { font-style: normal; font-weight: 300; font-size: clamp(23px, 2.5vw, 33px); line-height: 1.15; letter-spacing: 0.03em; }
+.mz .jn-slide-end p:not(.jn-slide-end-title) { font-weight: 300; font-size: 16px; letter-spacing: 0.04em; }
+.mz .jn-viewer-count, .mz .jn-viewer-foot .text-link { letter-spacing: 0.08em; }
