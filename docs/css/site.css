@@ -1408,3 +1408,21 @@ a.mz-text:hover p { color: var(--gold); }
   .mz .jn-bar { display: block; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(17,17,17,0.94); backdrop-filter: blur(10px); border-top: 1px solid var(--mz-line); }
   .mz .jn-bar .btn { width: 100%; min-height: 52px; }
 }
+
+/* ---------- The grid page: tiles arrive ----------
+   What is in each tile (the picture, or the words) slides up into place and fades in, each tile after its
+   own short wait, when the page loads and as more tiles are scrolled into view. The lines of the grid stay
+   still. If the script never runs, everything simply shows after a few seconds. */
+.mz-live .mz-cell:not(.is-in) > * { opacity: 0; animation: mz-show 0.01s linear 4s forwards; }
+.mz-live.mz-js .mz-cell:not(.is-in) > * { animation: none; }
+.mz-live .mz-cell.is-in > * { animation: mz-up 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards; }
+@keyframes mz-up { from { opacity: 0; transform: translateY(64px); } }
+@keyframes mz-show { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mz-live .mz-cell > * { opacity: 1 !important; }
+}
+/* Preview only: the switch between the two pages */
+.pv-switch { position: fixed; z-index: 60; left: 14px; bottom: 14px; display: flex; gap: 2px; padding: 3px; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; background: rgba(10,9,8,0.9); font-family: Arial, sans-serif; font-size: 12.5px; }
+.pv-switch a { padding: 7px 12px; border-radius: 999px; color: rgba(255,255,255,0.8); }
+.pv-switch a[aria-current="page"] { background: #ac967e; color: #111; }
+@media (max-width: 760px) { .pv-switch { bottom: 88px; } }

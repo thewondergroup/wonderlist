@@ -846,7 +846,8 @@
       '<button type="button" class="jn-viewer-close mz-join-close" data-join-close aria-label="Close">&#215;</button>' +
       '<h2 id="mz-join-title">' + esc(c.founding.button) + '</h2>' + gets + signupForm(ctx, data) + '</div></dialog>';
     var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(g.join) + '</button></div>';
-    return '<div class="jn mz"><main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' +
+    return '<div class="jn mz mz-live"><noscript><style>.mz-live .mz-cell > * { opacity: 1 !important; animation: none !important; }</style></noscript>' +
+      '<main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' +
       '<p class="mz-foot">' + esc(g.foot) + '</p></main>' + bar + dialog + (posts.length ? listViewer(insta) : '') + '</div>';
   }
 
@@ -1271,6 +1272,30 @@
     });
 
     // The sign-up page
+    // The grid page: what is in each tile slides up into place, tiles at slightly different moments, as the
+    // page arrives and then as more of it is scrolled into view.
+    var mz = rootEl.querySelector('.mz-live');
+    if (mz) {
+      var mzCells = [].slice.call(mz.querySelectorAll('.mz-cell'));
+      var mzCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      mz.classList.add('mz-js');
+      if (mzCalm || !('IntersectionObserver' in window)) {
+        mzCells.forEach(function (cell) { cell.classList.add('is-in'); });
+      } else {
+        // Neighbours get different waits, so a row never moves as one block.
+        var waits = [0, 260, 120, 380, 190, 60, 320, 150];
+        mzCells.forEach(function (cell, k) { cell.style.setProperty('--d', waits[(k * 3 + Math.floor(k / 4)) % waits.length] + 'ms'); });
+        var mzWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            en.target.classList.add('is-in');
+            mzWatch.unobserve(en.target);
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        mzCells.forEach(function (cell) { mzWatch.observe(cell); });
+      }
+    }
+
     var fullForm = rootEl.querySelector('[data-signup-full]');
     if (fullForm) {
       var nameIn = fullForm.elements.name, submit = fullForm.querySelector('[data-signup-button]');
@@ -1525,6 +1550,13 @@
       app.innerHTML = out.html;
       document.title = out.title;
       mount(app, data, ctx);
+      // Preview only: a small switch between the two pages being tried, since nothing on either links to the other.
+      var shown = bare ? 'join' : parse(location.hash).name;
+      if (data.site.grid && (shown === 'join' || shown === 'grid')) {
+        app.insertAdjacentHTML('beforeend', '<nav class="pv-switch" aria-label="Preview pages">' +
+          '<a href="#join"' + (shown === 'join' ? ' aria-current="page"' : '') + '>Sign-up page</a>' +
+          '<a href="#grid"' + (shown === 'grid' ? ' aria-current="page"' : '') + '>Grid page</a></nav>');
+      }
       window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', go);
