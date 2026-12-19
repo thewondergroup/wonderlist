@@ -1490,7 +1490,6 @@ a.mz-text:hover p { color: var(--gold); }
   .mz-quick .mz-btn { min-height: 48px; }
   .mz-band { grid-template-columns: 1fr; gap: 26px; padding: 36px 22px 32px; }
   .mz-big .mz-cap { padding: 70px 18px 16px; }
-  .mz-promise p { font-size: clamp(13px, 3.9vw, 17px); }
 }
 
 /* Rows are a set height (a tile's width and a quarter), not whatever their tiles happen to need, so a row
@@ -1503,4 +1502,16 @@ a.mz-text:hover p { color: var(--gold); }
     .mz-grid { grid-auto-rows: minmax(calc((100cqw - 3px) / 2 * 1.25), auto); }
     .mz-big { grid-row: span 2; }
   }
+}
+
+/* The grid page: why join. Set in the serif the Instagram covers use, so it reads as the Wonder List
+   speaking; a gold italic lead-in, then three short lines with a hairline between them. */
+.mz-promise { gap: 0; padding: 8% 9%; }
+.mz-promise .mz-promise-lead { margin-bottom: 0.5em; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.1; letter-spacing: 0.01em; color: #cdb99f; }
+.mz-promise ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+.mz-promise li { padding: 0.42em 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.12; letter-spacing: 0.005em; color: #fff; text-wrap: balance; }
+.mz-promise li + li { border-top: 1px solid rgba(255,255,255,0.2); }
+@media (max-width: 760px) {
+  .mz-promise { padding: 8% 7%; }
+  .mz-promise .mz-promise-lead, .mz-promise li { font-size: clamp(16px, 4.7vw, 21px); }
 }

@@ -296,7 +296,14 @@
       "The very best of everything all around you"
     ],
     "foot": "Part of The Wonder Group",
-    "promise": "All the restaurant news, hidden gems and perks. Free to join.",
+    "promise": {
+      "lead": "Join free for",
+      "items": [
+        "The latest restaurant news",
+        "Recommendations and hidden gems",
+        "Exclusive perks and offers"
+      ]
+    },
     "see": "See the list",
     "watch": "Watch on Instagram",
     "member": "You are on the list. Welcome."

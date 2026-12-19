@@ -848,7 +848,11 @@
     var cells = [
       // The first screen: who we are, what you get, and the sign-up itself.
       '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
-      text(g.tagline), text(g.promise, 'mz-promise'), '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
+      text(g.tagline),
+      // Why join, said as plainly as it can be: a lead-in and three short lines, in the serif of the list covers.
+      '<div class="mz-cell mz-text mz-promise"><p class="mz-promise-lead">' + esc(g.promise.lead) + '</p><ul>' +
+        g.promise.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>',
+      '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
       big(), pic(), pic(),
       text(w[0]), pic(),
       text(g.about, 'mz-small'), pic(), pic(), text(w[1]),
