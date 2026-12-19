@@ -89,6 +89,17 @@ async function main() {
   }
 
   const me = await account(q);
+
+  // How many people follow the account, rounded down to the thousand, for the line on the grid page. It is
+  // rounded so the file only changes when the figure passes a thousand, not every hour. If Instagram will not
+  // say, the last figure is kept.
+  let followers = null;
+  try {
+    const who = await get(`${API}/${viaFacebook ? me.user_id : 'me'}?fields=followers_count&${q}`);
+    if (who.followers_count >= 1000) followers = Math.floor(who.followers_count / 1000) * 1000;
+  } catch (e) {
+    console.error('Follower count not available: ' + e.message);
+  }
   const fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url,thumbnail_url}';
   const media = await get(`${API}/${me.user_id}/media?fields=${fields}&limit=${HOW_MANY * 2}&${q}`);
 
@@ -168,11 +179,15 @@ async function main() {
   // Nothing new since the last run: leave the file alone, so nothing changes in the repository.
   const file = path.join(root, 'content/instagram.json');
   const before = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-  if (!before.sample && JSON.stringify(before.posts) === JSON.stringify(posts)) {
+  if (followers == null && !before.sample && before.followers) followers = before.followers;
+  if (!before.sample && JSON.stringify(before.posts) === JSON.stringify(posts) && (before.followers || null) === followers) {
     console.log(`No new posts from @${me.username}.`);
     return;
   }
-  fs.writeFileSync(file, JSON.stringify({ sample: false, account: me.username, updated: new Date().toISOString(), posts }, null, 2) + '\n');
+  const out = { sample: false, account: me.username, updated: new Date().toISOString() };
+  if (followers) out.followers = followers;
+  out.posts = posts;
+  fs.writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
   console.log(`Saved ${posts.length} posts from @${me.username}.`);
 }
 

@@ -1519,17 +1519,33 @@ a.mz-text:hover p { color: var(--gold); }
 .mz-cap b { font-weight: 400; font-size: 14.5px; letter-spacing: 0.04em; }
 .mz-cap i { font-size: 13px; }
 .mz-member button { font-weight: 300; }
-/* Why join: one sentence, a touch smaller than the other lines so it sits in four or five lines, then "free" in gold */
-.mz-promise { gap: 14px; padding: 10%; }
-.mz-promise p { font-size: clamp(16px, 1.55vw, 21.5px); line-height: 1.34; letter-spacing: 0.05em; }
-.mz-promise .mz-promise-free { color: #cdb99f; }
 @media (max-width: 760px) {
   .mz-text p { font-size: clamp(15px, 4.7vw, 20px); }
   .mz-small p { font-size: clamp(12.5px, 3.5vw, 15px); }
   .mz-btn, .mz-quick .mz-btn { font-size: 14px; }
-  .mz-promise { gap: 9px; padding: 8%; }
-  .mz-promise p { font-size: clamp(13.5px, 3.75vw, 16.5px); line-height: 1.3; letter-spacing: 0.035em; }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .mz-text .mz-btn { font-size: 13px; letter-spacing: 0.1em; }
+}
+
+/* ---------- The grid page: the first row is the invitation ----------
+   Name and old strapline in the first tile; a double tile with a headline, what members get and how many
+   follow; then the form under a line saying founding membership is open. */
+.mz-brand .mz-brand-line { max-width: 15em; margin-top: 8px; font-weight: 300; font-size: clamp(12.5px, 1.02vw, 14.5px); line-height: 1.4; letter-spacing: 0.1em; color: rgba(255,255,255,0.74); }
+.mz-pitch { grid-column: span 2; gap: 18px; padding: 5% 9%; }
+.mz-pitch-h { font-family: var(--display); font-weight: 300; font-size: clamp(31px, 3.8vw, 56px); line-height: 1.06; letter-spacing: 0.015em; color: #fff; text-wrap: balance; }
+.mz-pitch p { max-width: 25em; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.42; letter-spacing: 0.045em; }
+.mz-pitch .mz-proof { display: inline-flex; align-items: center; gap: 9px; margin-top: 6px; font-size: 13.5px; letter-spacing: 0.08em; color: #cdb99f; }
+.mz-proof svg { flex: none; width: 15px; height: 15px; }
+.mz-quick-h { margin-bottom: 4px; font-family: var(--display); font-weight: 300; font-size: clamp(15.5px, 1.32vw, 19px); line-height: 1.25; letter-spacing: 0.06em; color: #fff; text-wrap: balance; }
+.mz.is-member .mz-quick-h { display: none; }
+@media (max-width: 1100px) {
+  .mz-quick-h { margin-bottom: 2px; font-size: 15.5px; }
+}
+@media (max-width: 760px) {
+  .mz-brand .mz-brand-line { margin-top: 4px; font-size: 11.5px; letter-spacing: 0.07em; }
+  .mz-pitch { gap: 13px; padding: 34px 24px 32px; }
+  .mz-pitch-h { font-size: clamp(30px, 9vw, 40px); }
+  .mz-pitch p { font-size: 16px; }
+  .mz-quick-h { margin-bottom: 6px; font-size: 17px; }
 }

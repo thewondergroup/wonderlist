@@ -98,6 +98,10 @@ the video for some reels (those with licensed music, for one); those show their 
 `grid.html` is the first Wonder List site rebuilt: four columns of tiles on black with thin lines between them
 (two on a phone), pictures mixed with short lines of text. Its wording is in `source/content/site.json` under `grid`.
 
+- **The first row is the invitation.** The name and strapline, then a double tile with a headline and what
+  members get (`grid.promise`), then the form. Under the sentence is how many follow on Instagram: the hourly job
+  reads the figure, rounds it down to the thousand and saves it with the posts; if Instagram will not give it,
+  the line is left out.
 - **Sign-up in the grid.** The last tile of the first row is a short form (first name and email), and a wide band
   halfway down has the same with a mobile number and the list of what you get. Both pass what was typed to the
   full sign-up form, which opens in a window, sends it and shows the thank-you. After that the forms in the grid

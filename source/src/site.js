@@ -845,13 +845,16 @@
     }).join('') + '</div>';
     var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>';
     var w = g.words;
+    var fanCount = data.instagram && !data.instagram.sample && data.instagram.followers;
+    var fans = fanCount ? String(fanCount).replace(/\B(?=(\d{3})+$)/g, ',') : '';
     var cells = [
       // The first screen: who we are, what you get, and the sign-up itself.
-      '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
-      text(g.tagline),
-      // Why join, in one sentence (a line about it being free can go beneath: `promise.free` in site.json).
-      '<div class="mz-cell mz-text mz-promise"><p>' + esc(g.promise.text) + '</p>' + (g.promise.free ? '<p class="mz-promise-free">' + esc(g.promise.free) + '</p>' : '') + '</div>',
-      '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
+      '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1><p class="mz-brand-line">' + esc(g.tagline) + '</p></div>',
+      // The invitation, two tiles wide: a short headline, the sentence that says what members get, and how
+      // many already follow on Instagram (the figure comes with the posts; no figure, no line).
+      '<div class="mz-cell mz-text mz-pitch"><h2 class="mz-pitch-h">' + esc(g.promise.head) + '</h2><p>' + esc(g.promise.text) + '</p>' +
+        (fans ? '<p class="mz-note mz-proof">' + instaIcon + '<span>' + esc(g.proof.replace('{n}', fans)) + '</span></p>' : '') + '</div>',
+      '<div class="mz-cell mz-text mz-quick-tile"><h2 class="mz-quick-h">' + esc(f.eyebrow) + '</h2>' + quick(false) + '</div>',
       big(), pic(), pic(),
       text(w[0]), pic(),
       text(g.about, 'mz-small'), pic(), pic(), text(w[1]),

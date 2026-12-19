@@ -297,11 +297,13 @@
     ],
     "foot": "Part of The Wonder Group",
     "promise": {
+      "head": "Be the first to know.",
       "text": "The openings, the hidden gems and the perks, sent to members before anyone else hears."
     },
     "see": "See the list",
     "watch": "Watch on Instagram",
     "member": "You are on the list. Welcome.",
-    "freeNote": "No card details, no charges."
+    "freeNote": "No card details, no charges.",
+    "proof": "Followed by {n} on Instagram"
   }
 }
