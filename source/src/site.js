@@ -1283,7 +1283,7 @@
         mzCells.forEach(function (cell) { cell.classList.add('is-in'); });
       } else {
         // Neighbours get different waits, so a row never moves as one block.
-        var waits = [0, 260, 120, 380, 190, 60, 320, 150];
+        var waits = [0, 500, 300, 800, 200, 1100, 600, 1000];
         mzCells.forEach(function (cell, k) { cell.style.setProperty('--d', waits[(k * 3 + Math.floor(k / 4)) % waits.length] + 'ms'); });
         var mzWatch = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
@@ -1291,7 +1291,7 @@
             en.target.classList.add('is-in');
             mzWatch.unobserve(en.target);
           });
-        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        }, { threshold: 0.05 });
         mzCells.forEach(function (cell) { mzWatch.observe(cell); });
       }
     }

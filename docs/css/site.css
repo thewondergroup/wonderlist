@@ -1410,13 +1410,23 @@ a.mz-text:hover p { color: var(--gold); }
 }
 
 /* ---------- The grid page: tiles arrive ----------
-   What is in each tile (the picture, or the words) slides up into place and fades in, each tile after its
-   own short wait, when the page loads and as more tiles are scrolled into view. The lines of the grid stay
+   What is in each tile (the picture, or the words) slides up into place, each tile after its own wait,
+   when the page loads and as more tiles are scrolled into view. The lines of the grid stay
    still. If the script never runs, everything simply shows after a few seconds. */
 .mz-live .mz-cell:not(.is-in) > * { opacity: 0; animation: mz-show 0.01s linear 4s forwards; }
 .mz-live.mz-js .mz-cell:not(.is-in) > * { animation: none; }
-.mz-live .mz-cell.is-in > * { animation: mz-up 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards; }
-@keyframes mz-up { from { opacity: 0; transform: translateY(64px); } }
+/* The same move as the first Wonder List site: no fade. Each thing starts a full height below where it
+   belongs and rises into place behind the edge of its own box, like a blind being drawn up, so a picture
+   climbs out of the bottom line of its tile and a line of writing climbs out of its own baseline.
+   1.2 seconds, slow at both ends. */
+.mz-live .mz-cell.is-in > * { animation: mz-up 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) var(--d, 0ms) backwards; }
+.mz-live .mz-cell.is-in > :nth-child(2) { animation-delay: calc(var(--d, 0ms) + 140ms); }
+.mz-live .mz-cell.is-in > :nth-child(3) { animation-delay: calc(var(--d, 0ms) + 280ms); }
+.mz-live .mz-cell.is-in > :nth-child(4) { animation-delay: calc(var(--d, 0ms) + 420ms); }
+@keyframes mz-up {
+  from { transform: translateY(100%); clip-path: inset(0 0 100% 0); }
+  to { transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
 @keyframes mz-show { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .mz-live .mz-cell > * { opacity: 1 !important; }
