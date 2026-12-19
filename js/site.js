@@ -849,8 +849,8 @@
       // The first screen: who we are, what you get, and the sign-up itself.
       '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
       text(g.tagline),
-      // Why join, in one sentence, with "free" on its own line beneath.
-      '<div class="mz-cell mz-text mz-promise"><p>' + esc(g.promise.text) + '</p><p class="mz-promise-free">' + esc(g.promise.free) + '</p></div>',
+      // Why join, in one sentence (a line about it being free can go beneath: `promise.free` in site.json).
+      '<div class="mz-cell mz-text mz-promise"><p>' + esc(g.promise.text) + '</p>' + (g.promise.free ? '<p class="mz-promise-free">' + esc(g.promise.free) + '</p>' : '') + '</div>',
       '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
       big(), pic(), pic(),
       text(w[0]), pic(),
