@@ -297,15 +297,12 @@
     ],
     "foot": "Part of The Wonder Group",
     "promise": {
-      "lead": "Join free for",
-      "items": [
-        "The latest restaurant news",
-        "Recommendations and hidden gems",
-        "Exclusive perks and offers"
-      ]
+      "text": "The openings, the hidden gems and the perks, sent to members before anyone else hears.",
+      "free": "Free to join."
     },
     "see": "See the list",
     "watch": "Watch on Instagram",
-    "member": "You are on the list. Welcome."
+    "member": "You are on the list. Welcome.",
+    "freeNote": "No card details, no charges."
   }
 }

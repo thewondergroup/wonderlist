@@ -1504,14 +1504,32 @@ a.mz-text:hover p { color: var(--gold); }
   }
 }
 
-/* The grid page: why join. Set in the serif the Instagram covers use, so it reads as the Wonder List
-   speaking; a gold italic lead-in, then three short lines with a hairline between them. */
-.mz-promise { gap: 0; padding: 8% 9%; }
-.mz-promise .mz-promise-lead { margin-bottom: 0.5em; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.1; letter-spacing: 0.01em; color: #cdb99f; }
-.mz-promise ul { width: 100%; margin: 0; padding: 0; list-style: none; }
-.mz-promise li { padding: 0.42em 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.12; letter-spacing: 0.005em; color: #fff; text-wrap: balance; }
-.mz-promise li + li { border-top: 1px solid rgba(255,255,255,0.2); }
+/* ---------- The grid page: lettering ----------
+   Jost in its light weight: a finer, more elegant sans than the Montserrat the page began with, and the same
+   family as the sign-up page. Small print and buttons stay at regular and medium so they hold up on black. */
+.mz { --display: "Jost", "Helvetica Neue", Arial, sans-serif; --body: "Jost", "Helvetica Neue", Arial, sans-serif; }
+.mz-text p { font-weight: 300; font-size: clamp(16.5px, 1.72vw, 24px); line-height: 1.26; letter-spacing: 0.055em; }
+.mz-small p { font-weight: 300; font-size: clamp(13.5px, 1.16vw, 16.5px); line-height: 1.4; letter-spacing: 0.045em; }
+.mz-text .mz-note, .mz-band-form .mz-note { font-weight: 400; font-size: 13.5px; letter-spacing: 0.07em; }
+.mz-agency p:not(.mz-note) { font-size: clamp(15px, 1.45vw, 20px); }
+.mz-btn, .mz-quick .mz-btn { font-size: 14.5px; letter-spacing: 0.12em; }
+.mz-quick input { font-weight: 400; letter-spacing: 0.04em; }
+.mz-band h2 { font-weight: 300; font-size: clamp(24px, 2.7vw, 35px); letter-spacing: 0.05em; }
+.mz-band .jn-gets li, .mz-join .jn-gets li { font-weight: 300; }
+.mz-cap b { font-weight: 400; font-size: 14.5px; letter-spacing: 0.04em; }
+.mz-cap i { font-size: 13px; }
+.mz-member button { font-weight: 300; }
+/* Why join: one sentence, a touch smaller than the other lines so it sits in four or five lines, then "free" in gold */
+.mz-promise { gap: 14px; padding: 10%; }
+.mz-promise p { font-size: clamp(16px, 1.55vw, 21.5px); line-height: 1.34; letter-spacing: 0.05em; }
+.mz-promise .mz-promise-free { color: #cdb99f; }
 @media (max-width: 760px) {
-  .mz-promise { padding: 8% 7%; }
-  .mz-promise .mz-promise-lead, .mz-promise li { font-size: clamp(16px, 4.7vw, 21px); }
+  .mz-text p { font-size: clamp(15px, 4.7vw, 20px); }
+  .mz-small p { font-size: clamp(12.5px, 3.5vw, 15px); }
+  .mz-btn, .mz-quick .mz-btn { font-size: 14px; }
+  .mz-promise { gap: 9px; padding: 8%; }
+  .mz-promise p { font-size: clamp(13.5px, 3.75vw, 16.5px); line-height: 1.3; letter-spacing: 0.035em; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .mz-text .mz-btn { font-size: 13px; letter-spacing: 0.1em; }
 }

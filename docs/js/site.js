@@ -835,7 +835,7 @@
         (wide ? '<label><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' : '') +
         '<button type="submit" class="mz-btn mz-btn-solid">' + esc(g.join) + '</button>' +
         '<p class="form-msg" role="alert"></p></form>' +
-        '<p class="mz-note mz-quick-note">' + esc(wide ? f.freeLine : g.free) + '</p>' +
+        '<p class="mz-note mz-quick-note">' + esc(wide ? f.freeLine : g.freeNote) + '</p>' +
         '<p class="mz-member" data-member><button type="button" data-join-jump>' + esc(g.member) + '</button></p>';
     }
     var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (col) {
@@ -849,9 +849,8 @@
       // The first screen: who we are, what you get, and the sign-up itself.
       '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
       text(g.tagline),
-      // Why join, said as plainly as it can be: a lead-in and three short lines, in the serif of the list covers.
-      '<div class="mz-cell mz-text mz-promise"><p class="mz-promise-lead">' + esc(g.promise.lead) + '</p><ul>' +
-        g.promise.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></div>',
+      // Why join, in one sentence, with "free" on its own line beneath.
+      '<div class="mz-cell mz-text mz-promise"><p>' + esc(g.promise.text) + '</p><p class="mz-promise-free">' + esc(g.promise.free) + '</p></div>',
       '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
       big(), pic(), pic(),
       text(w[0]), pic(),

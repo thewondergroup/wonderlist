@@ -61,9 +61,8 @@ const FONTS = [
   ['Cormorant Garamond', 500, 'italic', 'cormorant-garamond-latin-500-italic.woff2'],
   ['Jost', 400, 'normal', 'jost-latin-400-normal.woff2'],
   ['Jost', 500, 'normal', 'jost-latin-500-normal.woff2'],
-  // The grid page: Montserrat, close to the lettering of the first Wonder List site.
-  ['Montserrat', 400, 'normal', 'montserrat-latin-400-normal.woff2'],
-  ['Montserrat', 500, 'normal', 'montserrat-latin-500-normal.woff2']
+  // The grid page: Jost again, mostly in its light weight.
+  ['Jost', 300, 'normal', 'jost-latin-300-normal.woff2']
 ];
 function fontCss(inline) {
   return FONTS.map(([family, weight, style, file]) => {
