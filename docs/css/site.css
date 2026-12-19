@@ -1388,16 +1388,6 @@ a.mz-text:hover p { color: var(--gold); }
 @media (max-width: 760px) {
   .mz-wrap { width: min(100% - 20px, 1262px); padding-top: 12px; padding-bottom: 96px; }
   .mz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* On a phone the first two pictures come straight after the name, before the other text tiles */
-  .mz-grid > * { order: 9; }
-  .mz-grid > :nth-child(1) { order: 1; }
-  .mz-grid > :nth-child(2) { order: 2; }
-  .mz-grid > :nth-child(7) { order: 3; }
-  .mz-grid > :nth-child(8) { order: 4; }
-  .mz-grid > :nth-child(3) { order: 5; }
-  .mz-grid > :nth-child(4) { order: 6; }
-  .mz-grid > :nth-child(5) { order: 7; }
-  .mz-grid > :nth-child(6) { order: 8; }
   .mz-text { padding: 10%; gap: 10px; }
   .mz-text p { font-size: clamp(14px, 4.4vw, 19px); }
   .mz-small p { font-size: clamp(11.5px, 3.3vw, 14px); }
@@ -1436,3 +1426,81 @@ a.mz-text:hover p { color: var(--gold); }
 .pv-switch a { padding: 7px 12px; border-radius: 999px; color: rgba(255,255,255,0.8); }
 .pv-switch a[aria-current="page"] { background: #ac967e; color: #111; }
 @media (max-width: 760px) { .pv-switch { bottom: 88px; } }
+
+/* ---------- The grid page: sign-up in the grid, big tiles, labels ----------
+   The sign-up is typed straight into the grid (a tile in the first row, and a wide band halfway down).
+   Three tiles are four times the size, reels playing in them where there is a clip. Picture tiles carry a
+   small mark saying what they are, and name their list on hover. Tiles pack themselves, so the grid has no
+   holes at any width. */
+.mz-grid { grid-auto-flow: dense; }
+.mz-big { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.mz-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s ease; }
+.mz-pic video.is-on { opacity: 1; }
+.mz-mark { position: absolute; top: 10px; right: 10px; width: 19px; height: 19px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.65)); pointer-events: none; }
+.mz-mark:empty { display: none; }
+.mz-mark svg { display: block; width: 100%; height: 100%; }
+.mz-big .mz-mark { top: 18px; right: 18px; width: 26px; height: 26px; }
+.mz-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 5px; padding: 44px 16px 14px; background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0)); text-align: left; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+.mz-cap b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; font-size: 13.5px; line-height: 1.3; letter-spacing: 0.03em; color: #fff; }
+.mz-cap i { font-style: normal; font-size: 12px; letter-spacing: 0.08em; color: #cdb99f; }
+.mz-big .mz-cap { padding: 90px 24px 22px; }
+.mz-big .mz-cap b { font-size: clamp(15px, 1.5vw, 20px); }
+.mz-big .mz-cap i { font-size: 13px; }
+@media (hover: hover) { .mz-pic:hover .mz-cap { opacity: 1; } }
+.mz-pic:focus-visible .mz-cap { opacity: 1; }
+
+.mz-quick-tile { gap: 10px; padding: 9% 10%; }
+.mz-quick { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.mz-quick label { display: block; min-width: 0; }
+.mz-quick input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.36); border-radius: 0; background: transparent; color: #fff; font: inherit; font-size: 16px; letter-spacing: 0.02em; }
+.mz-quick input::placeholder { color: rgba(255,255,255,0.62); }
+.mz-quick input:hover { border-color: rgba(255,255,255,0.6); }
+.mz-quick input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.mz-quick .mz-btn { width: 100%; min-height: 44px; padding: 0 10px; font-size: 13.5px; font-weight: 500; letter-spacing: 0.1em; }
+.mz-quick .form-msg { margin: 0; font-size: 12.5px; line-height: 1.3; }
+.mz-quick .form-msg:empty { display: none; }
+.mz-member { display: none; }
+.mz-member button { border: 0; background: none; color: var(--gold); font: inherit; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.3; letter-spacing: 0.04em; cursor: pointer; }
+.mz-member button:hover { color: #fff; }
+.mz.is-member [data-quick], .mz.is-member .mz-quick-note { display: none; }
+.mz.is-member .mz-member { display: block; }
+
+.mz-band { grid-column: 1 / -1; aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 96px); padding: clamp(40px, 5.5vw, 76px) clamp(24px, 7vw, 104px); }
+.mz-band h2 { margin-bottom: 22px; font-family: var(--display); font-weight: 400; font-size: clamp(22px, 2.5vw, 32px); line-height: 1.2; letter-spacing: 0.04em; }
+.mz-band .jn-gets { margin: 0; animation: none; }
+.mz-band-form { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.mz-band-form .mz-note { font-size: 12.5px; letter-spacing: 0.06em; color: rgba(255,255,255,0.72); }
+.mz.is-member .mz-band { grid-template-columns: 1fr; text-align: center; }
+.mz.is-member .mz-band-say { display: none; }
+
+@media (max-width: 1100px) {
+  /* The sign-up tile needs the room of two tiles here, so one line of words gives up its place */
+  .mz-quick-tile { grid-column: span 2; aspect-ratio: 8 / 5; padding: 4% 8%; }
+  .mz-quick-tile .mz-quick { display: grid; grid-template-columns: 1fr 1fr; }
+  .mz-quick-tile .mz-quick .mz-btn, .mz-quick-tile .mz-quick .form-msg { grid-column: 1 / -1; }
+  .mz-spare { display: none; }
+  .mz-band .jn-gets { grid-template-columns: 1fr; row-gap: 7px; }
+  .mz-text .mz-btn { padding: 0 12px; font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .mz-big { grid-row: auto; aspect-ratio: 4 / 5; }
+  .mz-quick-tile { aspect-ratio: auto; padding: 26px 22px 24px; }
+  .mz-quick-tile .mz-quick { display: flex; }
+  .mz-quick input { height: 46px; }
+  .mz-quick .mz-btn { min-height: 48px; }
+  .mz-band { grid-template-columns: 1fr; gap: 26px; padding: 36px 22px 32px; }
+  .mz-big .mz-cap { padding: 70px 18px 16px; }
+  .mz-promise p { font-size: clamp(13px, 3.9vw, 17px); }
+}
+
+/* Rows are a set height (a tile's width and a quarter), not whatever their tiles happen to need, so a row
+   that holds only the halves of two big tiles still stands at full height. Rows grow for the sign-up band. */
+@supports (width: 1cqw) {
+  .mz-wrap { container-type: inline-size; }
+  .mz-grid { grid-auto-rows: minmax(calc((100cqw - 5px) / 4 * 1.25), auto); }
+  .mz-cell, .mz-quick-tile, .mz-big { aspect-ratio: auto; }
+  @media (max-width: 760px) {
+    .mz-grid { grid-auto-rows: minmax(calc((100cqw - 3px) / 2 * 1.25), auto); }
+    .mz-big { grid-row: span 2; }
+  }
+}

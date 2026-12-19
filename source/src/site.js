@@ -792,59 +792,81 @@
   function grid(ctx, data) {
     var s = data.site, f = s.founding, g = s.grid, c = f.choices;
     var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
-    var posts = shownPosts(ctx, data), pics = [], depth = 0, more = true;
-    // Covers first, then the second slide of every list, then the third, so neighbours come from different lists.
-    while (more && pics.length < 80) {
+    var posts = shownPosts(ctx, data);
+    // Three big tiles: the reels that have a clip, playing silently, then the newest lists to make up three.
+    var bigs = [];
+    posts.forEach(function (po, i) { if (po.video && bigs.length < 2) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length, reel: true }); });
+    posts.forEach(function (po, i) { if (!po.video && bigs.length < 3) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length }); });
+    var used = {};
+    bigs.forEach(function (t) { used[t.i] = true; });
+    // The small picture tiles: the covers of the other lists first, then their second slides, then their third,
+    // so neighbours come from different lists and nothing repeats until it has to.
+    var pics = [], depth = 0, more = true;
+    while (more && pics.length < 40) {
       more = false;
       posts.forEach(function (po, i) {
-        var slides = po.slides || [po.image];
+        var slides = po.slides && po.slides.length ? po.slides : [po.image];
+        if (used[i] && depth === 0) return;
         if (depth < slides.length) { more = true; pics.push({ img: slides[depth], po: po, i: i, n: slides.length }); }
       });
       depth++;
     }
-    var at = 0;
-    function pic() {
-      if (!pics.length) return '<div class="mz-cell"></div>';
-      var t = pics[at++ % pics.length], head = postText(t.po).head;
-      return '<a class="mz-cell mz-pic" href="' + esc(t.po.permalink) + '"' + (t.n > 1 ? ' data-list="' + t.i + '"' : '') + '>' +
-        '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (at <= 6 ? 'eager' : 'lazy') + '"></a>';
+    var stack = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5.5" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 2.8h9.2a2 2 0 0 1 2 2V14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    var play = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.6v12.8L16.4 10z" fill="currentColor"/></svg>';
+    function tile(t, big, eager) {
+      if (!t) return '<div class="mz-cell' + (big ? ' mz-big' : '') + '"></div>';
+      var head = postText(t.po).head, list = t.n > 1;
+      return '<a class="mz-cell mz-pic' + (big ? ' mz-big' : '') + '" href="' + esc(t.po.permalink) + '"' +
+        (list ? ' data-list="' + t.i + '"' : ' target="_blank" rel="noopener"') + '>' +
+        '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (eager ? 'eager' : 'lazy') + '">' +
+        (t.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(t.po.video) + '" aria-hidden="true"></video>' : '') +
+        '<span class="mz-mark">' + (t.reel ? play : list ? stack : '') + '</span>' +
+        '<span class="mz-cap"><b>' + esc(head) + '</b><i>' + esc(list ? g.see : g.watch) + '</i></span></a>';
     }
-    function text(words, small) { return '<div class="mz-cell mz-text' + (small ? ' mz-small' : '') + '"><p>' + esc(words) + '</p></div>'; }
-    function joinTile(solid, note) {
-      return '<div class="mz-cell mz-text"><button type="button" class="mz-btn' + (solid ? ' mz-btn-solid' : '') + '" data-join-jump>' + esc(g.join) + '</button>' +
-        (note ? '<p class="mz-note">' + esc(note) + '</p>' : '') + '</div>';
+    var at = 0, bigAt = 0;
+    function pic() { return tile(pics.length ? pics[at++ % pics.length] : null, false, at <= 3); }
+    function big() { var t = bigs[bigAt++]; return tile(t || (pics.length ? pics[at++ % pics.length] : null), true, bigAt === 1); }
+    function text(words, kind) { return '<div class="mz-cell mz-text' + (kind ? ' ' + kind : '') + '"><p>' + esc(words) + '</p></div>'; }
+    // A short form that sits in the grid itself. It hands what was typed to the full sign-up, which sends it.
+    function quick(wide) {
+      return '<form class="mz-quick' + (wide ? ' mz-quick-wide' : '') + '" data-quick novalidate>' +
+        '<label><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
+        '<label><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+        (wide ? '<label><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' : '') +
+        '<button type="submit" class="mz-btn mz-btn-solid">' + esc(g.join) + '</button>' +
+        '<p class="form-msg" role="alert"></p></form>' +
+        '<p class="mz-note mz-quick-note">' + esc(wide ? f.freeLine : g.free) + '</p>' +
+        '<p class="mz-member" data-member><button type="button" data-join-jump>' + esc(g.member) + '</button></p>';
     }
-    var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>';
-    var instaTile = '<a class="mz-cell mz-text mz-icon" href="' + insta + '" aria-label="The Wonder List on Instagram">' + instaIcon + '</a>';
-    var w = g.words;
-    var cells = [
-      '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
-      text(g.tagline), text(g.soon), joinTile(false, g.free),
-      text(g.about, true), instaTile, pic(), pic(),
-      pic(), pic(), pic(), pic(),
-      pic(), pic(), text(w[0]), pic(),
-      pic(), pic(), pic(), pic(),
-      pic(), text(w[1]), pic(), pic(),
-      pic(), pic(), pic(), pic(),
-      pic(), pic(), pic(), text(w[2]),
-      joinTile(true), pic(), pic(), pic(),
-      pic(), pic(), text(w[3]), pic(),
-      text(w[4]), pic(), pic(), pic(),
-      pic(), pic(), text(w[5]), pic(),
-      pic(), pic(), pic(), pic(),
-      pic(), pic(), joinTile(true), text(g.gets, true),
-      '<a class="mz-cell mz-text" href="mailto:' + esc(s.email) + '"><p>Contact</p></a>',
-      '<div class="mz-cell mz-text mz-agency">' + logo() + '<p>The Wonder Agency</p><p class="mz-note"><em>Digital Agency</em></p><a class="mz-btn mz-btn-line" href="https://www.thewonderagency.co">Visit</a></div>',
-      '<div class="mz-cell"></div>', instaTile
-    ];
     var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (col) {
       return '<div class="jn-gets-col"><ul>' + col.items.map(function (it) {
         return '<li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(it) + '</span></li>';
       }).join('') + '</ul></div>';
     }).join('') + '</div>';
+    var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>';
+    var w = g.words;
+    var cells = [
+      // The first screen: who we are, what you get, and the sign-up itself.
+      '<div class="mz-cell mz-text mz-brand">' + logo() + '<h1 class="wordmark">' + esc(s.name) + '</h1></div>',
+      text(g.tagline), text(g.promise, 'mz-promise'), '<div class="mz-cell mz-text mz-quick-tile">' + quick(false) + '</div>',
+      big(), pic(), pic(),
+      text(w[0]), pic(),
+      text(g.about, 'mz-small'), pic(), pic(), text(w[1]),
+      // Halfway down: the sign-up again, with what you get beside it.
+      '<section class="mz-cell mz-band"><div class="mz-band-say"><h2>' + esc(f.getsTitle) + '</h2>' + gets + '</div>' +
+        '<div class="mz-band-form">' + quick(true) + '</div></section>',
+      pic(), text(w[2]), big(),
+      pic(), pic(),
+      big(), text(w[3], 'mz-spare'), pic(),
+      pic(), text(w[5]),
+      '<a class="mz-cell mz-text" href="mailto:' + esc(s.email) + '"><p>Contact</p></a>',
+      '<div class="mz-cell mz-text mz-agency">' + logo() + '<p>The Wonder Agency</p><p class="mz-note"><em>Digital Agency</em></p><a class="mz-btn mz-btn-line" href="https://www.thewonderagency.co">Visit</a></div>',
+      '<div class="mz-cell mz-text"><p>' + esc(g.soon) + '</p><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(g.join) + '</button><p class="mz-note">' + esc(g.free) + '</p></div>',
+      '<a class="mz-cell mz-text mz-icon" href="' + insta + '" aria-label="The Wonder List on Instagram">' + instaIcon + '</a>'
+    ];
     var dialog = '<dialog class="mz-join" data-join-dialog aria-labelledby="mz-join-title"><div class="mz-join-in">' +
       '<button type="button" class="jn-viewer-close mz-join-close" data-join-close aria-label="Close">&#215;</button>' +
-      '<h2 id="mz-join-title">' + esc(c.founding.button) + '</h2>' + gets + signupForm(ctx, data) + '</div></dialog>';
+      '<h2 id="mz-join-title">' + esc(g.join) + '</h2>' + gets + signupForm(ctx, data) + '</div></dialog>';
     var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(g.join) + '</button></div>';
     return '<div class="jn mz mz-live"><noscript><style>.mz-live .mz-cell > * { opacity: 1 !important; animation: none !important; }</style></noscript>' +
       '<main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' +
@@ -1259,6 +1281,8 @@
             done.setAttribute('data-who', JSON.stringify({ email: email.value.trim(), name: first, phone: phone, type: type }));
             form.hidden = true; done.hidden = false;
             form.parentNode.classList.add('is-done');
+            var gridPage = rootEl.querySelector('.mz');
+            if (gridPage) gridPage.classList.add('is-member');
             var bar = rootEl.querySelector('[data-join-bar]');
             if (bar) bar.hidden = true;
             done.focus({ preventScroll: true });
@@ -1475,12 +1499,61 @@
       }
       each('[data-join-jump]', function (b) { b.addEventListener('click', jump); });
 
+      // The short forms in the grid: check the email there, then pass what was typed to the full form in the
+      // window, which sends it and shows the thank-you.
+      each('[data-quick]', function (q) {
+        q.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var qMsg = q.querySelector('.form-msg'), qEmail = q.elements.email;
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(qEmail.value.trim())) {
+            qMsg.textContent = 'Enter your email address.';
+            qEmail.focus();
+            return;
+          }
+          qMsg.textContent = '';
+          if (!fullForm.hidden) {
+            fullForm.elements.email.value = qEmail.value.trim();
+            if (q.elements.name.value.trim()) nameIn.value = q.elements.name.value.trim();
+            if (q.elements.phone && q.elements.phone.value.trim()) fullForm.elements.phone.value = q.elements.phone.value.trim();
+          }
+          if (joinDialog && !joinDialog.open) joinDialog.showModal();
+          if (!fullForm.hidden) {
+            if (fullForm.requestSubmit) fullForm.requestSubmit(submit); else submit.click();
+          }
+        });
+      });
+
+      // Reels in the grid play, silently, only while they are on screen.
+      var gridReels = [].slice.call(rootEl.querySelectorAll('.mz-pic video[data-src]'));
+      if (gridReels.length && !calm && 'IntersectionObserver' in window) {
+        var reelWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            var v = en.target;
+            if (en.isIntersecting) {
+              if (!v.src) { v.src = v.getAttribute('data-src'); v.addEventListener('playing', function () { v.classList.add('is-on'); }); }
+              var go = v.play();
+              if (go && go.catch) go.catch(function () {});
+            } else if (v.src) v.pause();
+          });
+        }, { threshold: 0.35 });
+        gridReels.forEach(function (v) { v.muted = true; reelWatch.observe(v); });
+      }
+
       // On a phone, a button stays within reach once the form has scrolled away.
       var bar = rootEl.querySelector('[data-join-bar]');
       if (bar && 'IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          bar.hidden = entries[0].isIntersecting || fullForm.hidden;
-        }, { threshold: 0 }).observe(fullForm);
+        // On the grid page the forms to watch are the short ones in the grid; the full one is in a window.
+        var barFor = [].slice.call(rootEl.querySelectorAll('[data-quick]')), onScreen = [];
+        if (!barFor.length) barFor = [fullForm];
+        var barWatch = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            var k = onScreen.indexOf(en.target);
+            if (en.isIntersecting && k < 0) onScreen.push(en.target);
+            if (!en.isIntersecting && k >= 0) onScreen.splice(k, 1);
+          });
+          bar.hidden = onScreen.length > 0 || fullForm.hidden;
+        }, { threshold: 0 });
+        barFor.forEach(function (el) { barWatch.observe(el); });
       }
 
       // Lists: a carousel opens here as a row of slides to swipe, ending on the sign-up.

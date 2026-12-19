@@ -95,8 +95,22 @@ the video for some reels (those with licensed music, for one); those show their 
 
 ## The grid page
 
-`grid.html` is the first Wonder List site rebuilt: four columns of tiles on black with thin lines between them,
-pictures mixed with short lines of text. Its wording is in `source/content/site.json` under `grid`. The pictures
-are the latest Instagram posts and the slides of each list, so they refresh with the hourly job; choosing a
-picture opens its list. "Become a member" opens the same sign-up as the main page, in a window over the grid.
+`grid.html` is the first Wonder List site rebuilt: four columns of tiles on black with thin lines between them
+(two on a phone), pictures mixed with short lines of text. Its wording is in `source/content/site.json` under `grid`.
+
+- **Sign-up in the grid.** The last tile of the first row is a short form (first name and email), and a wide band
+  halfway down has the same with a mobile number and the list of what you get. Both pass what was typed to the
+  full sign-up form, which opens in a window, sends it and shows the thank-you. After that the forms in the grid
+  are replaced by a line saying the person is on the list.
+- **Big tiles.** Three tiles are four times the size. Reels that have a clip go there and play silently while on
+  screen; the newest lists make up the three if there are fewer than two clips.
+- **Pictures.** The other ten are the Instagram lists (covers first, then second slides), newest first, so they
+  change by themselves. Each has a small mark (stacked squares for a list, a triangle for a reel) and shows the
+  list's name on hover. A list opens in the viewer; a reel opens on Instagram.
+- **Movement.** What is in each tile slides up from behind its own bottom edge, each tile after its own wait,
+  on load and on scroll.
+- **Layout.** Tiles pack themselves (`grid-auto-flow: dense`) and rows have a set height, so there are no holes
+  at any width. Below 1100px the sign-up tile takes two columns and the tile marked `mz-spare` is dropped to
+  keep the count even.
+
 It sits beside the sign-up page while it is being tried and is hidden from search engines.

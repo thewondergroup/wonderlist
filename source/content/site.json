@@ -295,7 +295,10 @@
       "The hidden gems",
       "The very best of everything all around you"
     ],
-    "gets": "All the restaurant news, the hidden gems, perks and discounts. Free to join.",
-    "foot": "Part of The Wonder Group"
+    "foot": "Part of The Wonder Group",
+    "promise": "All the restaurant news, hidden gems and perks. Free to join.",
+    "see": "See the list",
+    "watch": "Watch on Instagram",
+    "member": "You are on the list. Welcome."
   }
 }
