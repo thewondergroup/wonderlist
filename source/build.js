@@ -197,6 +197,8 @@ function copyShared(out, inlineFonts) {
   write(path.join(out, 'js/site.js'), fs.readFileSync(path.join(root, 'src/site.js'), 'utf8'));
   // Sample Instagram posts are for the preview only. They never go out with the live site.
   // The preview keeps to the sample lists, so it never carries copies of the real Instagram pictures.
+  // The one real thing the preview borrows is the follower count, so the line that quotes it can be seen there.
+  if (inlineFonts && data.instagram.followers && previewData.instagram) previewData.instagram.followers = data.instagram.followers;
   const shown = inlineFonts ? previewData
     : data.instagram.sample && !data.site.showSamples ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
   write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(shown).replace(/</g, '\\u003c') + ';\n');

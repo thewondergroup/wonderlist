@@ -845,7 +845,7 @@
     }).join('') + '</div>';
     var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>';
     var w = g.words;
-    var fanCount = data.instagram && !data.instagram.sample && data.instagram.followers;
+    var fanCount = data.instagram && data.instagram.followers;
     var fans = fanCount ? String(fanCount).replace(/\B(?=(\d{3})+$)/g, ',') : '';
     var cells = [
       // The first screen: who we are, what you get, and the sign-up itself.
