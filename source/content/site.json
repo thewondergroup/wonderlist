@@ -127,7 +127,7 @@
         "label": "Founding member",
         "button": "Become a founding member",
         "done": "You are a founding member",
-        "doneText": "Your welcome email is on its way. We will write again before launch with your founding Gold Card."
+        "doneText": "Your welcome email is on its way. We will write again before launch."
       },
       "news": {
         "label": "Or just send me the news",
@@ -143,7 +143,7 @@
       },
       {
         "q": "What does a founding member get?",
-        "a": "All the restaurant news, the hidden gems, and perks and discounts, by email. Then first access to the new Wonder List app, the Gold Card free to start, and the chance to win prizes. We will confirm the details by email before launch."
+        "a": "All the restaurant news, the hidden gems, and perks and discounts, by email. Then first access to the new Wonder List app and the chance to win prizes. We will confirm the details by email before launch."
       },
       {
         "q": "What is the Gold Card?",
@@ -151,7 +151,7 @@
       },
       {
         "q": "Does it cost anything?",
-        "a": "No. Putting your name down is free and commits you to nothing. The Gold Card is a paid membership: founding members get it free to start, and only pay if they choose to carry on."
+        "a": "No. Putting your name down is free and commits you to nothing. The Gold Card, the app’s paid membership, is something you can choose to take at launch."
       },
       {
         "q": "What is The Wonder List?",
@@ -170,7 +170,7 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Join free for all the restaurant news, hidden gems and perks, first access to the app, the Gold Card free to start and the chance to win prizes.",
+    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Join free for all the restaurant news, hidden gems and perks, first access to the app and the chance to win prizes.",
     "headline": [
       "Restaurant news.",
       "Hidden gems. Perks.",
@@ -266,7 +266,6 @@
         "title": "",
         "items": [
           "First access to the app",
-          "The Gold Card, free to start",
           "The chance to win prizes"
         ]
       }
