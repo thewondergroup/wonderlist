@@ -1587,3 +1587,22 @@ a.mz-text:hover p { color: var(--gold); }
 .mz .jn-slide-end-title { font-style: normal; font-weight: 300; font-size: clamp(23px, 2.5vw, 33px); line-height: 1.15; letter-spacing: 0.03em; }
 .mz .jn-slide-end p:not(.jn-slide-end-title) { font-weight: 300; font-size: 16px; letter-spacing: 0.04em; }
 .mz .jn-viewer-count, .mz .jn-viewer-foot .text-link { letter-spacing: 0.08em; }
+
+/* ---------- The grid page on a phone: open with the reel ----------
+   Most people arrive on a phone from Instagram, and the top of the page was three black tiles of words.
+   Now: the name as a slim bar, the headline and its sentence close beneath, and then the newest reel playing
+   across the full width, with the form straight after it. The gold button stays at the foot of the screen
+   until the form is in view. */
+@media (max-width: 760px) {
+  .mz-grid { grid-template-rows: auto auto; }
+  .mz-brand { order: -3; grid-column: 1 / -1; grid-row: 1; gap: 9px; margin-bottom: -1px; padding: 26px 16px 4px; }
+  .mz-brand svg { width: 40px; }
+  .mz-brand .wordmark { font-size: 12.5px; }
+  .mz-brand .mz-brand-line { display: none; }
+  .mz-pitch { order: -2; grid-row: 2; gap: 11px; padding: 18px 22px 30px; }
+  .mz-pitch-h { font-size: clamp(27px, 7.7vw, 33px); }
+  .mz-pitch p { font-size: clamp(15.5px, 4.2vw, 17px); line-height: 1.4; }
+  .mz-lead { order: -1; }
+  /* With the name on a row of its own the count of small tiles is odd again, so the spare line comes back */
+  .mz-text.mz-spare { display: flex; }
+}

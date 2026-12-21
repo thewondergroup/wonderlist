@@ -813,10 +813,10 @@
     }
     var stack = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5.5" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 2.8h9.2a2 2 0 0 1 2 2V14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     var play = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.6v12.8L16.4 10z" fill="currentColor"/></svg>';
-    function tile(t, big, eager) {
-      if (!t) return '<div class="mz-cell' + (big ? ' mz-big' : '') + '"></div>';
+    function tile(t, big, eager, lead) {
+      if (!t) return '<div class="mz-cell' + (big ? ' mz-big' : '') + (lead ? ' mz-lead' : '') + '"></div>';
       var head = postText(t.po).head, list = t.n > 1;
-      return '<a class="mz-cell mz-pic' + (big ? ' mz-big' : '') + '" href="' + esc(t.po.permalink) + '"' +
+      return '<a class="mz-cell mz-pic' + (big ? ' mz-big' : '') + (lead ? ' mz-lead' : '') + '" href="' + esc(t.po.permalink) + '"' +
         (list ? ' data-list="' + t.i + '" data-slide="' + (t.d || 0) + '"' : ' target="_blank" rel="noopener"') + '>' +
         '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (eager ? 'eager' : 'lazy') + '">' +
         (t.reel ? '<video muted loop playsinline preload="none" data-src="' + ctx.base + 'video/' + esc(t.po.video) + '" aria-hidden="true"></video>' : '') +
@@ -825,7 +825,7 @@
     }
     var at = 0, bigAt = 0;
     function pic() { return tile(pics.length ? pics[at++ % pics.length] : null, false, at <= 3); }
-    function big() { var t = bigs[bigAt++]; return tile(t || (pics.length ? pics[at++ % pics.length] : null), true, bigAt === 1); }
+    function big() { var t = bigs[bigAt++]; return tile(t || (pics.length ? pics[at++ % pics.length] : null), true, bigAt === 1, bigAt === 1); }
     function text(words, kind) { return '<div class="mz-cell mz-text' + (kind ? ' ' + kind : '') + '"><p>' + esc(words) + '</p></div>'; }
     // A short form that sits in the grid itself. It hands what was typed to the full sign-up, which sends it.
     function quick(wide) {

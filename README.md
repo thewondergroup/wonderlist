@@ -102,6 +102,9 @@ the video for some reels (those with licensed music, for one); those show their 
   members get (`grid.promise`), then the form. A line saying how many follow on Instagram is switched off; to
   show it, add `"proof": "Followed by {n} on Instagram"` under `grid` (the hourly job already saves the figure,
   rounded down to the thousand, with the posts).
+- **On a phone** the order changes so the page opens with something moving: the name as a slim bar, the headline
+  and its sentence, then the first big tile (the newest reel) across the full width, then the form. The gold
+  button stays at the foot of the screen until a form is in view.
 - **Sign-up in the grid.** The last tile of the first row is a short form (first name and email), and a wide band
   halfway down has the same with a mobile number and the list of what you get. Both pass what was typed to the
   full sign-up form, which opens in a window, sends it and shows the thank-you. After that the forms in the grid
