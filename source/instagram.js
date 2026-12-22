@@ -169,6 +169,17 @@ async function main() {
   }
   if (!posts.length) throw new Error('No posts came back, so nothing was changed.');
 
+  // The list chosen to lead the grid page (grid.lead in site.json: the code from its Instagram address) stays
+  // after it has dropped out of the newest posts. It is carried over from the copy already saved here, pictures
+  // and all, so nothing more is asked of Instagram.
+  const file = path.join(root, 'content/instagram.json');
+  const before = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const grid = JSON.parse(fs.readFileSync(path.join(root, 'content/site.json'), 'utf8')).grid || {};
+  if (grid.lead && !before.sample && !posts.some((p) => p.permalink.includes(grid.lead))) {
+    const kept = (before.posts || []).find((p) => p.permalink && p.permalink.includes(grid.lead));
+    if (kept) { posts.push(kept); console.log('Kept the lead list: ' + grid.lead + '.'); }
+  }
+
   // Clear out pictures from posts that have dropped off the end.
   const keep = new Set(posts.flatMap((p) => [p.image].concat(p.slides || [])));
   fs.readdirSync(imgDir).filter((f) => /^ig-.*\.jpg$/.test(f) && !keep.has(f)).forEach((f) => fs.rmSync(path.join(imgDir, f)));
@@ -177,8 +188,6 @@ async function main() {
   console.log(`Reel clips: ${keepClips.size}.`);
 
   // Nothing new since the last run: leave the file alone, so nothing changes in the repository.
-  const file = path.join(root, 'content/instagram.json');
-  const before = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   if (followers == null && !before.sample && before.followers) followers = before.followers;
   if (!before.sample && JSON.stringify(before.posts) === JSON.stringify(posts) && (before.followers || null) === followers) {
     console.log(`No new posts from @${me.username}.`);

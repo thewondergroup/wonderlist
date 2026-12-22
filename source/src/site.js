@@ -793,10 +793,15 @@
     var s = data.site, f = s.founding, g = s.grid, c = f.choices;
     var insta = 'https://www.instagram.com/' + esc(s.instagram) + '/';
     var posts = shownPosts(ctx, data);
-    // Three big tiles: the reels that have a clip, playing silently, then the newest lists to make up three.
-    var bigs = [];
-    posts.forEach(function (po, i) { if (po.video && bigs.length < 2) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length, reel: true }); });
-    posts.forEach(function (po, i) { if (!po.video && bigs.length < 3) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length }); });
+    // Three big tiles. The first is a list shown slide by slide: the one named in grid.lead (the code from its
+    // Instagram address) or, failing that, the newest list. Then the reels that have a clip, playing silently,
+    // then more lists to make up three.
+    var bigs = [], leadAt = -1;
+    posts.forEach(function (po, i) { if (leadAt < 0 && g.lead && po.permalink.indexOf(g.lead) >= 0 && (po.slides || []).length > 1) leadAt = i; });
+    posts.forEach(function (po, i) { if (leadAt < 0 && !po.video && (po.slides || []).length > 1) leadAt = i; });
+    if (leadAt >= 0) bigs.push({ po: posts[leadAt], i: leadAt, img: posts[leadAt].image, n: posts[leadAt].slides.length, show: true });
+    posts.forEach(function (po, i) { if (po.video && bigs.length < 3) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length, reel: true }); });
+    posts.forEach(function (po, i) { if (!po.video && i !== leadAt && bigs.length < 3) bigs.push({ po: po, i: i, img: po.image, n: (po.slides || []).length }); });
     var used = {};
     bigs.forEach(function (t) { used[t.i] = true; });
     // The small picture tiles: the covers of the other lists first, then their second slides, then their third,
@@ -806,7 +811,7 @@
       more = false;
       posts.forEach(function (po, i) {
         var slides = po.slides && po.slides.length ? po.slides : [po.image];
-        if (used[i] && depth === 0) return;
+        if (i === leadAt || (used[i] && depth === 0)) return;
         if (depth < slides.length) { more = true; pics.push({ img: slides[depth], po: po, i: i, n: slides.length, d: depth }); }
       });
       depth++;
@@ -816,6 +821,14 @@
     function tile(t, big, eager, lead) {
       if (!t) return '<div class="mz-cell' + (big ? ' mz-big' : '') + (lead ? ' mz-lead' : '') + '"></div>';
       var head = postText(t.po).head, list = t.n > 1;
+      // The lead list: every slide in a strip you can swipe, moving on by itself, with a bar per slide along the top.
+      if (t.show) {
+        return '<div class="mz-cell mz-pic mz-big mz-show' + (lead ? ' mz-lead' : '') + '" data-show>' +
+          '<div class="mz-show-track" tabindex="0" aria-label="' + esc(head) + '">' + t.po.slides.map(function (im, k) {
+            return '<a class="mz-show-slide" href="' + esc(t.po.permalink) + '" data-list="' + t.i + '" data-slide="' + k + '">' +
+              '<img src="' + ctx.img(im) + '" alt="' + esc(head) + ', slide ' + (k + 1) + '" loading="' + (k < 2 ? 'eager' : 'lazy') + '"></a>';
+          }).join('') + '</div><div class="mz-show-bars" aria-hidden="true">' + t.po.slides.map(function () { return '<span><i></i></span>'; }).join('') + '</div></div>';
+      }
       return '<a class="mz-cell mz-pic' + (big ? ' mz-big' : '') + (lead ? ' mz-lead' : '') + '" href="' + esc(t.po.permalink) + '"' +
         (list ? ' data-list="' + t.i + '" data-slide="' + (t.d || 0) + '"' : ' target="_blank" rel="noopener"') + '>' +
         '<img src="' + ctx.img(t.img) + '" alt="' + esc(head) + '" loading="' + (eager ? 'eager' : 'lazy') + '">' +
@@ -1324,6 +1337,35 @@
         }, { threshold: 0.05 });
         mzCells.forEach(function (cell) { mzWatch.observe(cell); });
       }
+      // The lead list moves on a slide every few seconds while it is on screen, until someone takes over by
+      // swiping, scrolling or pressing a key. The bars along the top show where it has got to.
+      [].forEach.call(mz.querySelectorAll('[data-show]'), function (show) {
+        var track = show.querySelector('.mz-show-track'), bars = [].slice.call(show.querySelectorAll('.mz-show-bars span'));
+        var count = track.children.length, timer = null, auto = !mzCalm && count > 1 && 'IntersectionObserver' in window;
+        var at = function () { return track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0; };
+        var paint = function () {
+          var i = at();
+          bars.forEach(function (b, k) { b.classList.toggle('is-done', k < i); b.classList.toggle('is-on', k === i); });
+        };
+        var rest = function () { clearInterval(timer); timer = null; show.classList.remove('is-auto'); };
+        track.addEventListener('scroll', paint, { passive: true });
+        ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+          track.addEventListener(ev, function () { auto = false; rest(); }, { passive: true });
+        });
+        if (auto) {
+          new IntersectionObserver(function (entries) {
+            if (!auto) return;
+            if (entries[0].isIntersecting && !timer) {
+              show.classList.add('is-auto');
+              timer = setInterval(function () {
+                var next = at() + 1;
+                track.scrollTo({ left: (next >= count ? 0 : next) * track.clientWidth, behavior: 'smooth' });
+              }, 3400);
+            } else if (!entries[0].isIntersecting) rest();
+          }, { threshold: 0.5 }).observe(show);
+        }
+        paint();
+      });
     }
 
     var fullForm = rootEl.querySelector('[data-signup-full]');

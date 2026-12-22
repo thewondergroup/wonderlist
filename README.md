@@ -109,8 +109,12 @@ the video for some reels (those with licensed music, for one); those show their 
   halfway down has the same with a mobile number and the list of what you get. Both pass what was typed to the
   full sign-up form, which opens in a window, sends it and shows the thank-you. After that the forms in the grid
   are replaced by a line saying the person is on the list.
-- **Big tiles.** Three tiles are four times the size. Reels that have a clip go there and play silently while on
-  screen; the newest lists make up the three if there are fewer than two clips.
+- **Big tiles.** Three tiles are four times the size. The first is the lead list, shown slide by slide: a strip
+  you can swipe that also moves on by itself, with a bar per slide along the top. Which list leads is set by
+  `grid.lead` in `site.json`: the code from the post's Instagram address (`instagram.com/p/DhFlIA5pOoF/` gives
+  `DhFlIA5pOoF`). The hourly job keeps that post after it drops out of the newest nine. With no `lead`, or if
+  it cannot be found, the newest list leads. The other two big tiles are reels that have a clip, playing
+  silently while on screen, or lists if there are no clips.
 - **Pictures.** The other ten are the Instagram lists (covers first, then second slides), newest first, so they
   change by themselves. Each has a small mark (stacked squares for a list, a triangle for a reel) and shows the
   list's name on hover. A list opens in the viewer; a reel opens on Instagram.

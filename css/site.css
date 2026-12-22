@@ -1606,3 +1606,18 @@ a.mz-text:hover p { color: var(--gold); }
   /* With the name on a row of its own the count of small tiles is odd again, so the spare line comes back */
   .mz-text.mz-spare { display: flex; }
 }
+
+/* ---------- The grid page: the lead list ----------
+   The first big tile is a whole list, one slide at a time: a strip you can swipe, moving on by itself, with a
+   thin bar per slide along the top (as on an Instagram story) showing how far through it is. */
+.mz-show-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.mz-show-track::-webkit-scrollbar { display: none; }
+.mz-show-track:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.mz-show-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.mz-show:hover img { transform: none; }
+.mz-show-bars { position: absolute; z-index: 1; top: 10px; left: 12px; right: 12px; display: flex; gap: 4px; pointer-events: none; }
+.mz-show-bars span { flex: 1; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(255,255,255,0.36); }
+.mz-show-bars i { display: block; width: 0; height: 100%; background: #fff; }
+.mz-show-bars .is-done i, .mz-show-bars .is-on i { width: 100%; }
+.mz-show.is-auto .mz-show-bars .is-on i { animation: mz-fill 3.4s linear both; }
+@keyframes mz-fill { from { width: 0; } to { width: 100%; } }
