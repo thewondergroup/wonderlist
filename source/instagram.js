@@ -45,6 +45,36 @@ const CLIP_MAX_MB = 80;     // bigger downloads than this are left alone
 const viaFacebook = !!process.env.IG_USER_ID || !/^IG/.test(token || '');
 const API = viaFacebook ? 'https://graph.facebook.com' : 'https://graph.instagram.com';
 
+// Every list (carousel) ever pulled in is kept in content/lists.json, with its pictures, so each one can have a
+// page of its own on the site that stays put after the post has dropped out of the newest few. A list's address
+// is made from its title the first time it is seen and never changes after that.
+const listsFile = path.join(root, 'content/lists.json');
+function plain(text) {
+  return String(text || '').replace(/#[^\s#]+/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+}
+function slugOf(caption) {
+  const first = plain(String(caption || '').split(/\n+/)[0] || '');
+  return first.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').split('-').slice(0, 9).join('-')
+    // An address cut short should not end on a loose word such as "in" or "of".
+    .replace(/(-(in|of|the|a|an|to|and|on|for|at|with|is|might|this|that))+$/, '') || 'list';
+}
+function archive(posts) {
+  const saved = fs.existsSync(listsFile) ? JSON.parse(fs.readFileSync(listsFile, 'utf8')) : { lists: [] };
+  const before = JSON.stringify(saved);
+  posts.filter((p) => (p.slides || []).length > 1 && !p.video).forEach((p) => {
+    const entry = { id: p.id, permalink: p.permalink, caption: p.caption, timestamp: p.timestamp, image: p.image, slides: p.slides };
+    const old = saved.lists.find((l) => l.id === p.id);
+    if (old) { Object.assign(old, entry); return; }
+    let slug = slugOf(p.caption);
+    for (let n = 2; saved.lists.some((l) => l.slug === slug); n += 1) slug = slugOf(p.caption) + '-' + n;
+    saved.lists.push(Object.assign({ slug }, entry));
+  });
+  saved.lists.sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)));
+  if (JSON.stringify(saved) !== before) fs.writeFileSync(listsFile, JSON.stringify(saved, null, 2) + '\n');
+  return saved.lists;
+}
+
 async function get(url) {
   const res = await fetch(url);
   const body = await res.json().catch(() => ({}));
@@ -74,6 +104,13 @@ async function account(q) {
 }
 
 async function main() {
+  // node source/instagram.js --lists  files the lists already saved here, without asking Instagram for anything.
+  if (process.argv.includes('--lists')) {
+    const file = path.join(root, 'content/instagram.json');
+    const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+    console.log(`Lists kept: ${saved.sample ? 0 : archive(saved.posts || []).length}.`);
+    return;
+  }
   if (!token) { console.error('Set IG_TOKEN to the Instagram access token first.'); process.exit(1); }
   const q = 'access_token=' + encodeURIComponent(token);
 
@@ -180,8 +217,11 @@ async function main() {
     if (kept) { posts.push(kept); console.log('Kept the lead list: ' + grid.lead + '.'); }
   }
 
-  // Clear out pictures from posts that have dropped off the end.
-  const keep = new Set(posts.flatMap((p) => [p.image].concat(p.slides || [])));
+  const lists = archive(posts);
+  console.log(`Lists kept: ${lists.length}.`);
+
+  // Clear out pictures from posts that have dropped off the end. Pictures of the kept lists stay.
+  const keep = new Set(posts.concat(lists).flatMap((p) => [p.image].concat(p.slides || [])));
   fs.readdirSync(imgDir).filter((f) => /^ig-.*\.jpg$/.test(f) && !keep.has(f)).forEach((f) => fs.rmSync(path.join(imgDir, f)));
   const keepClips = new Set(posts.map((p) => p.video).filter(Boolean));
   if (fs.existsSync(vidDir)) fs.readdirSync(vidDir).filter((f) => /^ig-/.test(f) && !keepClips.has(f)).forEach((f) => fs.rmSync(path.join(vidDir, f)));

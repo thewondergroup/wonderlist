@@ -306,6 +306,31 @@
     "watch": "Watch on Instagram",
     "member": "You are on the list. Welcome.",
     "freeNote": "No card details, no charges.",
-    "lead": "DhFlIA5pOoF"
+    "lead": "DhFlIA5pOoF",
+    "title": "The Wonder List | London restaurant news, hidden gems and perks",
+    "description": "The Wonder List is a members’ club for the best places to eat, drink and stay in London. Join free for restaurant news, new openings, hidden gems and members’ perks, sent to you first.",
+    "latestTitle": "The latest lists",
+    "listsAll": "All the lists",
+    "listsTitle": "The lists",
+    "listsIntro": "Every list from The Wonder List: new London restaurant openings, hidden gems, hotels and where to book next.",
+    "faqTitle": "Questions",
+    "faq": [
+      {
+        "q": "What is The Wonder List?",
+        "a": "A members’ club and guide to the best places to eat, drink and stay in London, with every place chosen by our editors. It starts with the email and the lists on this site. The app follows."
+      },
+      {
+        "q": "What do members get?",
+        "a": "The latest restaurant news, new openings and hidden gems by email, perks and discounts at restaurants, bars and hotels, first access to the Wonder List app, and the chance to win prizes."
+      },
+      {
+        "q": "Does it cost anything?",
+        "a": "No. Joining is free. There are no card details to give and no charges."
+      },
+      {
+        "q": "When does the app launch?",
+        "a": "Soon. Members hear first, by email."
+      }
+    ]
   }
 }

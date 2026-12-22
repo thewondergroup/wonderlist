@@ -19,7 +19,13 @@ data.instagram = fs.existsSync(igFile) ? JSON.parse(fs.readFileSync(igFile, 'utf
 (data.instagram.posts || []).forEach((po) => {
   if (po.video && !fs.existsSync(path.join(root, 'assets/video', po.video))) delete po.video;
 });
-const previewData = Object.assign({}, data, { instagram: JSON.parse(fs.readFileSync(path.join(root, 'content', 'instagram.sample.json'), 'utf8')) });
+// Every list ever pulled in, each with a page of its own (see source/instagram.js).
+const listsFile = path.join(root, 'content', 'lists.json');
+data.lists = fs.existsSync(listsFile) ? JSON.parse(fs.readFileSync(listsFile, 'utf8')).lists : [];
+const sampleIg = JSON.parse(fs.readFileSync(path.join(root, 'content', 'instagram.sample.json'), 'utf8'));
+// The preview keeps to the sample lists, pages included.
+const previewData = Object.assign({}, data, { instagram: sampleIg,
+  lists: (sampleIg.posts || []).filter((po) => (po.slides || []).length > 1).map((po) => Object.assign({ slug: WL.slugify(String(po.caption || '').split(/\n+/)[0]) }, po)) });
 const SITE = data.site.url;
 
 // Fail the build on broken references, so the site and the app never get bad data.
@@ -81,8 +87,8 @@ const ORG = { '@type': 'Organization', name: data.site.name, url: SITE + '/', sa
 
 function structured(out, route, url) {
   const ld = [], m = out.meta, it = out.item;
-  if (route.name === 'home' || route.name === 'join') {
-    ld.push(Object.assign({ '@context': 'https://schema.org', description: data.site.description, parentOrganization: { '@type': 'Organization', name: data.site.parent } }, ORG));
+  if (route.name === 'home' || route.name === 'join' || route.name === 'grid') {
+    ld.push(Object.assign({ '@context': 'https://schema.org', description: route.name === 'grid' ? out.description : data.site.description, logo: SITE + '/mail/logo.png', parentOrganization: { '@type': 'Organization', name: data.site.parent } }, ORG));
     ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: data.site.name, url: SITE + '/' });
   }
   if (route.name === 'place') {
@@ -102,6 +108,20 @@ function structured(out, route, url) {
   if (m.list && m.list.length) {
     ld.push({ '@context': 'https://schema.org', '@type': 'ItemList', name: out.title.split(' | ')[0], numberOfItems: m.list.length,
       itemListElement: m.list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: abs(staticCtx.link('place', p.slug)) })) });
+  }
+  // A list page is an article; the front page and the page of all lists name the lists in order.
+  if (m.article) {
+    const a = m.article, when = String(a.timestamp).replace(/\+0000$/, 'Z');
+    ld.push({ '@context': 'https://schema.org', '@type': 'Article', headline: it.name, description: out.description, url, mainEntityOfPage: url,
+      image: a.slides.map((f) => SITE + '/img/' + f), datePublished: when, dateModified: when, author: ORG, publisher: Object.assign({ logo: { '@type': 'ImageObject', url: SITE + '/mail/logo.png' } }, ORG) });
+    ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: data.site.name, item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: data.site.grid.listsTitle, item: pageUrl('lists.html') },
+      { '@type': 'ListItem', position: 3, name: it.name }] });
+  }
+  if (m.lists && m.lists.length) {
+    ld.push({ '@context': 'https://schema.org', '@type': 'ItemList', name: data.site.grid.listsTitle, numberOfItems: m.lists.length,
+      itemListElement: m.lists.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: WL.listParts(l.caption).title, url: pageUrl('lists/' + l.slug + '.html') })) });
   }
   if (m.crumbs && m.crumbs.length) {
     ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -141,7 +161,7 @@ ${url ? `<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 ${image ? `<meta property="og:image" content="${image}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
-${url ? `<link rel="alternate" type="application/rss+xml" title="${esc(data.site.name)} guides" href="${SITE}/feed.xml">` : ''}
+${url && GUIDE_OUT ? `<link rel="alternate" type="application/rss+xml" title="${esc(data.site.name)} guides" href="${SITE}/feed.xml">` : ''}
 <link rel="stylesheet" href="${base}css/fonts.css">
 <link rel="stylesheet" href="${base}css/site.css${v}">
 ${extraHead || ''}
@@ -161,7 +181,7 @@ function write(file, text) {
   fs.writeFileSync(file, text);
 }
 // Only ever remove what the build itself writes, so the repository's own files are safe.
-const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'mail', 'places', 'guides', 'london', 'sitemap.xml', 'robots.txt', 'feed.xml', '.nojekyll'];
+const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'mail', 'places', 'guides', 'london', 'lists', 'sitemap.xml', 'robots.txt', 'llms.txt', 'feed.xml', '.nojekyll'];
 function clean(out) {
   if (!fs.existsSync(out)) return;
   GENERATED.forEach((n) => fs.rmSync(path.join(out, n), { recursive: true, force: true }));
@@ -229,7 +249,11 @@ const pages = [
   // The first Wonder List site's grid, rebuilt.
   data.site.grid ? { file: 'grid.html', route: { name: 'grid' }, canonical: FRONT === 'grid' ? 'index.html' : null } : null,
   { file: '404.html', route: { name: 'missing' } }
-].filter(Boolean).concat(!GUIDE_OUT ? [] : [
+].filter(Boolean)
+  // The lists: one page each, and a page of them all.
+  .concat(data.site.grid && data.lists.length ? [{ file: 'lists.html', route: { name: 'lists' } }]
+    .concat(data.lists.map((l) => ({ file: `lists/${l.slug}.html`, route: { name: 'list', slug: l.slug }, lastmod: String(l.timestamp).slice(0, 10) }))) : [])
+  .concat(!GUIDE_OUT ? [] : [
   { file: 'places.html', route: { name: 'places' } },
   { file: 'guides.html', route: { name: 'guides' } },
   { file: 'roulette.html', route: { name: 'roulette' } },
@@ -246,7 +270,7 @@ const pages = [
 
 const INDEXABLE = data.site.indexable !== false;
 // While holding, search engines read the front page only (and the same page at its other address).
-const searchable = (pg) => pg.route.name !== 'missing' && (HOLDING ? (pg.file === 'index.html' || pg.canonical === 'index.html' || (GUIDE_OUT && INDEXABLE)) : (INDEXABLE || pg.route.name === 'join'));
+const searchable = (pg) => pg.route.name !== 'missing' && (HOLDING ? (pg.file === 'index.html' || pg.canonical === 'index.html' || pg.route.name === 'list' || pg.route.name === 'lists' || (GUIDE_OUT && INDEXABLE)) : (INDEXABLE || ['join', 'grid', 'list', 'lists'].includes(pg.route.name)));
 // The link home is worked out in the page, because the site lives in a folder on the test address and at the top of its own domain.
 const notFound = () => `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -287,10 +311,21 @@ write(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<
 
 // Search engines and AI search crawlers are all welcome. Listing the AI ones by name makes the choice explicit.
 write(path.join(dist, '.nojekyll'), '');
-write(path.join(dist, 'robots.txt'), !INDEXABLE ? 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n' : ['User-agent: *', 'Allow: /', '',
+write(path.join(dist, 'robots.txt'), !INDEXABLE && !HOLDING ? 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + '/sitemap.xml\n' : ['User-agent: *', 'Allow: /', '',
   ...['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended']
     .flatMap((b) => ['User-agent: ' + b, 'Allow: /', '']),
   'Sitemap: ' + SITE + '/sitemap.xml', ''].join('\n'));
+
+// A short plain-text account of the site for AI assistants that look for one (llms.txt).
+if (data.site.grid) {
+  const g = data.site.grid, f = data.site.founding;
+  write(path.join(dist, 'llms.txt'), ['# ' + data.site.name, '', '> ' + (g.description || f.summary), '',
+    g.about, '', '## What members get', ''].concat((f.gets || []).flatMap((c) => c.items).map((i) => '- ' + i),
+    ['', 'Joining is free: ' + SITE + '/', '', '## The lists', ''],
+    data.lists.map((l) => { const t = WL.listParts(l.caption); return '- [' + t.title + '](' + pageUrl('lists/' + l.slug + '.html') + ')' + (t.intro ? ': ' + t.intro : ''); }),
+    ['', '## Questions', ''], (g.faq || []).flatMap((q) => ['### ' + q.q, q.a, '']),
+    ['## Contact', '', '- Instagram: https://www.instagram.com/' + data.site.instagram + '/', '- Email: ' + data.site.email, '']).join('\n'));
+}
 
 const rfc822 = (iso) => new Date(iso + 'T09:00:00Z').toUTCString();
 if (GUIDE_OUT) write(path.join(dist, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>

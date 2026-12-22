@@ -3,14 +3,20 @@
    SETTING UP (once)
    1. In the sheet: Extensions > Apps Script. Delete what is there and paste this whole file in. Save.
    2. Choose "sendTestEmail" in the function menu at the top and press Run. Google asks you to approve
-      access to the sheet and to send email as you: approve it. A test welcome email arrives in your inbox.
+      access to the sheet and to send email as you: approve it. A test welcome email arrives in your inbox,
+      and a sample of the sign-up notice goes to the notifyTo address.
    3. Deploy > New deployment > type "Web app". Execute as: Me. Who has access: Anyone. Deploy.
    4. Copy the web app address it gives you. That address goes into the website (signup.endpoint in
       source/content/site.json).
 
    CHANGING THE EMAIL LATER
-   Edit the wording below, save, then Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy.
-   The address stays the same.
+   Edit the wording below, save, run "sendTestEmail" once, then Deploy > Manage deployments > edit (pencil) >
+   Version: New version > Deploy. The address stays the same.
+
+   AN EMAIL TO YOU FOR EACH SIGN-UP
+   Put your address in notifyTo below and you get a short email each time someone new signs up, with their
+   details and the running total. Leave it empty to switch that off. These count towards Google's daily limit
+   on emails too, so on a very busy day they stop first and the welcome emails carry on.
 
    Each sign-up becomes one row: date, first name, email, type, where they came from, page, welcome email sent,
    mobile, postcode. Someone who signs up twice gets one row and one email. A postcode added after signing up
@@ -30,6 +36,10 @@ var SETTINGS = {
   fromName: 'The Wonder List',
   fromAddress: 'members@thewonderlist.com',
   replyTo: 'members@thewonderlist.com',
+  // Where to tell you about each new sign-up. Empty means no notices.
+  notifyTo: '',
+  // Notices stop when fewer than this many emails are left in the day's allowance, so welcome emails come first.
+  notifyReserve: 20,
   // Where the button and the list pictures in the email go. Instagram for now; change to https://thewonderlist.com once the domain shows the site.
   siteUrl: 'https://www.instagram.com/the.wonder.list/',
   instagram: 'https://www.instagram.com/the.wonder.list/',
@@ -50,7 +60,6 @@ var SETTINGS = {
       ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
       ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.'],
       ['First access to the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
-      ['The Gold Card, free to start', 'Our paid membership, on us to begin with: special access, perks and discounts. Details before launch.'],
       ['The chance to win prizes', 'Founding members could win prizes. More on that soon.']
     ],
     closing: 'See you inside.'
@@ -152,11 +161,33 @@ function doPost(e) {
     }
     var label = type === 'founding' ? 'Founding member' : late ? 'News (founding places full)' : 'News';
     sheet.appendRow([new Date(), safe(name), safe(email), label, safe(p.source), safe(p.page), sent, asText(phone), postcode]);
+    notify(name, email, phone, label, p.page, p.source, sheet.getLastRow() - 1, book.getUrl());
     if (type === 'founding') CacheService.getScriptCache().remove('founding');
   } finally {
     lock.releaseLock();
   }
   return ContentService.createTextOutput('ok');
+}
+
+// A short email to you about a new sign-up. It is skipped when the day's email allowance is running low, and
+// nothing that goes wrong here can stop the sign-up itself being saved.
+function notify(name, email, phone, label, page, source, total, sheetUrl) {
+  if (!SETTINGS.notifyTo) return;
+  try {
+    if (MailApp.getRemainingDailyQuota() < SETTINGS.notifyReserve) return;
+    var lines = [
+      'Name: ' + (name || '(not given)'),
+      'Email: ' + email,
+      'Mobile: ' + (phone || '(not given)'),
+      'Joined as: ' + label,
+      'On page: ' + (clean(page) || '(not known)'),
+      'Came from: ' + (clean(source) || '(not known)'),
+      '',
+      'That makes ' + total + ' on the list.',
+      'The sheet: ' + sheetUrl
+    ];
+    GmailApp.sendEmail(SETTINGS.notifyTo, 'New sign-up: ' + (name || email) + ' (' + total + ' on the list)', lines.join('\n'), { name: SETTINGS.fromName });
+  } catch (err) {}
 }
 
 function sendWelcome(email, name, type, late) {
@@ -257,9 +288,11 @@ function welcomeHtml(name, type, intro) {
     '</td></tr></table></body></html>';
 }
 
-// Run this once from the editor: it sends the founding member email to you, so you can see it.
+// Run this once from the editor: it sends the founding member email to you, so you can see it, and a sample
+// sign-up notice to the notifyTo address.
 function sendTestEmail() {
   Logger.log(sendWelcome(Session.getActiveUser().getEmail(), 'Charles', 'founding'));
+  notify('Charles', 'test@example.com', '07700 900123', 'Founding member (this is a test)', '/', '', 1, SpreadsheetApp.getActiveSpreadsheet().getUrl());
 }
 
 function clean(value) { return String(value || '').replace(/[\r\n<>]/g, ' ').trim(); }

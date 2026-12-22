@@ -1621,3 +1621,66 @@ a.mz-text:hover p { color: var(--gold); }
 .mz-show-bars .is-done i, .mz-show-bars .is-on i { width: 100%; }
 .mz-show.is-auto .mz-show-bars .is-on i { animation: mz-fill 3.4s linear both; }
 @keyframes mz-fill { from { width: 0; } to { width: 100%; } }
+
+/* ---------- The grid page: words under the tiles ----------
+   The newest lists with their opening lines, and the usual questions, as plain text. Laid out like the grid:
+   black cells with a thin line between them. */
+.mz-latest, .mz-faq { margin-top: clamp(56px, 7vw, 96px); }
+.mz-latest > h2, .mz-faq > h2, .ls-more > h2 { margin-bottom: clamp(22px, 2.6vw, 34px); font-family: var(--display); font-weight: 300; font-size: clamp(22px, 2.3vw, 30px); line-height: 1.2; letter-spacing: 0.06em; text-align: center; color: #fff; }
+.mz-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--mz-line); background: var(--mz-line); }
+.mz-faq .mz-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mz-row { margin: 0; background: var(--mz-bg); }
+.mz-row > a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: clamp(24px, 2.6vw, 36px); }
+.mz-row h3, .mz-row dt { font-family: var(--display); font-weight: 400; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.3; letter-spacing: 0.04em; color: #fff; text-wrap: balance; }
+.mz-row p, .mz-row dd { margin: 0; font-weight: 300; font-size: 15.5px; line-height: 1.6; letter-spacing: 0.03em; color: rgba(255,255,255,0.8); }
+.mz-row .mz-row-date { font-weight: 400; font-size: 12.5px; letter-spacing: 0.1em; color: #cdb99f; }
+.mz-row-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #cdb99f; }
+.mz-row > a:hover h3 { color: #cdb99f; }
+.mz-row > a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.mz-faq .mz-row { display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 2.6vw, 36px); }
+.mz-latest-all { margin-top: 26px; text-align: center; }
+@media (max-width: 900px) { .mz-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .mz-rows, .mz-faq .mz-rows { grid-template-columns: 1fr; } }
+
+/* ---------- A list as a page ----------
+   The slides to swipe on one side and everything they say on the other, in the grid page's black and gold. */
+.ls { min-height: 100vh; background: var(--mz-bg); color: #fff; font-family: var(--body); }
+.ls-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(100% - 40px, 1262px); margin: 0 auto; padding: 22px 0; border-bottom: 1px solid var(--mz-line); }
+.ls-home { display: inline-flex; align-items: center; gap: 14px; color: #fff; }
+.ls-home svg { width: 40px; height: auto; color: var(--gold); }
+.ls-home .wordmark { font-size: 12.5px; font-weight: 400; letter-spacing: 0.3em; white-space: nowrap; }
+.ls-top .mz-btn { min-height: 42px; padding: 0 20px; font-size: 13px; white-space: nowrap; }
+.ls-wrap { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; width: min(100% - 40px, 1140px); margin: 0 auto; padding: clamp(32px, 4.5vw, 64px) 0 clamp(48px, 6vw, 88px); }
+.ls-media { position: sticky; top: 24px; }
+.ls .ls-show { display: block; aspect-ratio: 4 / 5; border: 1px solid var(--mz-line); }
+.ls-crumb { margin-bottom: 14px; font-size: 13px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; }
+.ls-crumb a { color: #cdb99f; }
+.ls-text h1, .ls-index h1 { font-family: var(--display); font-weight: 300; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.1; letter-spacing: 0.02em; text-wrap: balance; }
+.ls-date { margin: 14px 0 26px; font-size: 13.5px; font-weight: 400; letter-spacing: 0.1em; color: #cdb99f; }
+.ls-text p { max-width: 62ch; margin: 0 0 1.05em; font-weight: 300; font-size: 17.5px; line-height: 1.68; letter-spacing: 0.02em; color: rgba(255,255,255,0.86); }
+.ls-text h2 { margin: 1.7em 0 0.55em; padding-top: 1.1em; border-top: 1px solid var(--mz-line); font-family: var(--display); font-weight: 400; font-size: clamp(20px, 1.9vw, 25px); line-height: 1.25; letter-spacing: 0.03em; color: #fff; text-wrap: balance; }
+.ls-text .ls-insta { margin-top: 2em; font-size: 14px; font-weight: 400; letter-spacing: 0.08em; }
+.ls-insta a, .ls-foot a { color: #cdb99f; }
+.ls-insta a:hover, .ls-foot a:hover, .ls-crumb a:hover { color: #fff; }
+.ls .ls-band { width: min(100% - 40px, 1262px); margin: 0 auto; border: 1px solid var(--mz-line); background: var(--mz-bg); overflow: visible; }
+.ls-more, .ls-index { width: min(100% - 40px, 1262px); margin: 0 auto; padding: clamp(48px, 6vw, 88px) 0 0; }
+.ls-index { padding-bottom: clamp(48px, 6vw, 88px); text-align: center; }
+.ls-lede { max-width: 46em; margin: 16px auto clamp(28px, 3.4vw, 44px); font-weight: 300; font-size: 17.5px; line-height: 1.6; letter-spacing: 0.03em; color: rgba(255,255,255,0.82); }
+.ls-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--mz-line); background: var(--mz-line); text-align: left; }
+.ls-card { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; background: var(--mz-bg); color: #fff; }
+.ls-card img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 10px; }
+.ls-card-title { padding: 0 18px; font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1.3; letter-spacing: 0.03em; text-wrap: balance; }
+.ls-card-date { padding: 0 18px; font-size: 12.5px; letter-spacing: 0.1em; color: #cdb99f; }
+.ls-card:hover .ls-card-title { color: #cdb99f; }
+.ls-card:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.ls-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 30px; width: min(100% - 40px, 1262px); margin: clamp(48px, 6vw, 88px) auto 0; padding: 30px 0 110px; border-top: 1px solid var(--mz-line); font-size: 13.5px; letter-spacing: 0.08em; }
+.ls-foot span { flex-basis: 100%; text-align: center; color: rgba(255,255,255,0.6); }
+@media (max-width: 900px) { .ls-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .ls-top { width: min(100% - 24px, 1262px); padding: 16px 0; }
+  .ls-home .wordmark { display: none; }
+  .ls-wrap { grid-template-columns: 1fr; gap: 28px; width: min(100% - 24px, 1140px); padding-top: 14px; }
+  .ls-media { position: static; }
+  .ls-text p { font-size: 17px; }
+  .ls .ls-band, .ls-more, .ls-index, .ls-foot { width: min(100% - 24px, 1262px); }
+}

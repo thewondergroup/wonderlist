@@ -56,6 +56,8 @@ Set `"holding"` to `false` when the guide is ready, and the guide becomes the ho
 
 Links shared on social media show `source/assets/img/share.jpg` (the logo on black), set by `founding.share`.
 
+The sheet script can also email you each time someone new signs up: set `notifyTo` near the top of `source/signup/google-sheet.gs` (it is left empty in this public repository).
+
 Sign-ups are posted to the address in `signup.endpoint` in `site.json`. Until that is set, the form sends nothing and says so. `source/signup/google-sheet.gs` is a ready-made receiver that writes each sign-up to a Google Sheet, with the steps at the top of the file. Any service that accepts a posted form (email, name, type, source, page) works too. The form cannot see the receiver's reply, so test a sign-up yourself after connecting it.
 
 Set `signup.privacyUrl` to the privacy notice and a link to it appears under the form.
@@ -96,6 +98,24 @@ The hourly job saves a short silent clip of the two newest reels (first 12 secon
 newest one leads the deck at the top of the sign-up page. Clips are made fresh on each run and are not kept in the
 repository, so a build made on your own machine shows the reel's cover picture instead. Instagram does not hand over
 the video for some reels (those with licensed music, for one); those show their cover too.
+
+## The lists as pages
+
+Every Instagram carousel is kept in `source/content/lists.json` (the hourly job adds new ones and never removes
+any), and each gets a page of its own at `lists/<address>.html`, with all of them at `lists.html`. A page shows the
+slides to swipe through and, beside them, the caption written out as an article: its first line becomes the title,
+a short line above a long paragraph becomes a heading, and hashtags, emoji and lines of account names are dropped.
+A list's address is made from its title the first time it is seen and does not change afterwards.
+
+These pages are what search engines and AI search can read, since the slides themselves are pictures. Each has
+its own title and description, article details for search engines, and a place in `sitemap.xml`. The front page
+lists the newest six with their opening lines, and answers the usual questions (`grid.faq` in `site.json`).
+`llms.txt` gives AI assistants a plain-text account of the site and its lists. `robots.txt` welcomes search and
+AI crawlers by name.
+
+Instagram cuts captions off at about 2,200 characters, so a long list is only written out as far as its caption
+goes; the rest is in the slides. `node source/instagram.js --lists` files the lists already saved, without
+asking Instagram for anything.
 
 ## The grid page
 

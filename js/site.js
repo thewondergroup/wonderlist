@@ -26,6 +26,8 @@
   function makeCtx(mode, base, site) {
     base = base || '';
     var holding = !!(site && site.holding);
+    // While holding, the front page is one of the two sign-up pages; the other keeps its own address.
+    var front = holding ? (site.front === 'grid' && site.grid ? 'grid' : 'join') : 'home';
     return {
       mode: mode,
       base: base,
@@ -35,8 +37,9 @@
           if (slug) return '#' + route + '-' + slug;
           return '#' + route;
         }
-        if (route === 'home') return base + (holding ? 'home.html' : 'index.html');
-        if (route === 'join') return base + (holding ? 'index.html' : 'join.html');
+        if (route === 'home') return base + (holding && site.showGuide ? 'home.html' : 'index.html');
+        if (route === 'join' || route === 'grid') return base + (route === front ? 'index.html' : route + '.html');
+        if (route === 'list') return base + 'lists/' + slug + '.html';
         if (route === 'place') return base + 'places/' + slug + '.html';
         if (route === 'guide') return base + 'guides/' + slug + '.html';
         if (route === 'area' || route === 'occasion' || route === 'category' || route === 'feature') return base + 'london/' + slug + '.html';
@@ -597,9 +600,9 @@
   /* A post's heading and one line under it, from the first two lines of its caption. */
   function postText(po) {
     var lines = String(po.caption || '').split(/\n+/).map(function (l) {
-      return l.replace(/#[^\s#]+/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+      return l.replace(/#[^\s#]+/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
     }).filter(Boolean);
-    return { head: clip(lines[0] || 'On Instagram', 64), sub: clip(lines[1] || '', 96) };
+    return { head: lines.length ? listTitle(po.caption) : 'On Instagram', sub: clip(lines[1] || '', 96) };
   }
 
   /* The sign-up form and the thank-you that replaces it. Used by the sign-up page and by the grid page. */
@@ -786,6 +789,135 @@
     return '<div class="jn">' + top + '<main>' + hero + club + strip + faq + '</main>' + foot + bar + viewer + '</div>';
   }
 
+  /* ---------- lists as pages ----------
+     Every Instagram carousel is kept (content/lists.json) and gets a page of its own, written out as real text
+     from its caption, so search engines and AI search can read what the pictures say. */
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function niceDate(stamp) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(stamp || ''));
+    return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] : '';
+  }
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/u;
+  /* A line of a caption without its hashtags and emoji. An emoji that stood between two sentences leaves a full stop. */
+  function plainLine(l) {
+    return String(l).replace(/#[^\s#]+/g, '')
+      .replace(/([A-Za-z0-9\u2019'"])\s*[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]+\s+(?=[A-Z])/gu, '$1. ')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+  }
+  /* A title from a caption's first line: what comes before the first emoji, and if that runs long, its first
+     sentence, or failing that its first clause. */
+  function listTitle(caption) {
+    var raw = String(caption || '').split(/\n+/)[0] || '';
+    var lead = plainLine(raw.split(EMOJI)[0]);
+    var t = lead.length >= 12 ? lead : plainLine(raw);
+    if (t.length > 70) { var m = /^(.{12,}?[.!?])\s/.exec(t); if (m) t = m[1]; }
+    if (t.length > 70) {
+      var cut = t.slice(0, 70), c = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(':'));
+      t = c > 20 ? cut.slice(0, c) : clip(t, 70);
+    }
+    return t.replace(/[.,:;]+$/, '') || 'A list from The Wonder List';
+  }
+  /* A caption as an article: a title from its first line; a short line with no full stop that sits above a
+     long paragraph is a heading; hashtags and emoji are dropped. When the title is only part of the first line,
+     that line opens the text in full, so nothing is lost. */
+  function listParts(caption) {
+    var lines = String(caption || '').split(/\n+/).map(plainLine).filter(function (l, i, all) {
+      if (!l) return false;
+      // A line of nothing but Instagram account names (the @ signs do not come through) is not for reading.
+      var words = l.split(' ');
+      if (words.length <= 8 && words.every(function (w) { return /^[a-z0-9._]{3,}$/.test(w); }) && words.some(function (w) { return w.length >= 9 || /[0-9._]/.test(w); })) return false;
+      // Instagram cuts a caption off at its length limit, which can leave a stray scrap at the very end.
+      return !(i === all.length - 1 && l.length < 4);
+    });
+    var title = listTitle(caption), blocks = [], intro = '';
+    var whole = (lines[0] || '').replace(/[.,:;]+$/, '') === title;
+    var heading = function (i) { return i > 0 && lines[i].length <= 72 && !/[.!?:\u2026]$/.test(lines[i]) && (lines[i + 1] || '').length >= 110; };
+    for (var i = whole ? 1 : 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (heading(i)) { blocks.push({ h: l }); continue; }
+      // A slide's short label straight above its fuller heading says the same thing twice.
+      if (i > 0 && l.length <= 40 && !/[.!?:\u2026]$/.test(l) && i + 1 < lines.length && heading(i + 1) && lines[i + 1].indexOf(l.split(' ')[0]) >= 0) continue;
+      // An emoji that closed a sentence took its full stop with it.
+      if (l.length >= 40 && !/[.!?:\u2026"\u201d)]$/.test(l)) l += '.';
+      blocks.push({ p: l });
+      if (!intro && l.length >= 60) intro = l;
+    }
+    return { title: title, intro: intro, blocks: blocks };
+  }
+  function getsList(f) {
+    return !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (col) {
+      return '<div class="jn-gets-col"><ul>' + col.items.map(function (it) {
+        return '<li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(it) + '</span></li>';
+      }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+  }
+  /* A short form that sits in the page itself. It hands what was typed to the full sign-up, which sends it. */
+  function quickForm(data, wide) {
+    var f = data.site.founding, g = data.site.grid;
+    return '<form class="mz-quick' + (wide ? ' mz-quick-wide' : '') + '" data-quick novalidate>' +
+      '<label><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
+      '<label><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
+      (wide ? '<label><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' : '') +
+      '<button type="submit" class="mz-btn mz-btn-solid">' + esc(g.join) + '</button>' +
+      '<p class="form-msg" role="alert"></p></form>' +
+      '<p class="mz-note mz-quick-note">' + esc(wide ? f.freeLine : g.freeNote) + '</p>' +
+      '<p class="mz-member" data-member><button type="button" data-join-jump>' + esc(g.member) + '</button></p>';
+  }
+  /* The gold button fixed to the foot of a phone screen, and the window that holds the full sign-up form. */
+  function joinParts(ctx, data) {
+    var g = data.site.grid;
+    return '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(g.join) + '</button></div>' +
+      '<dialog class="mz-join" data-join-dialog aria-labelledby="mz-join-title"><div class="mz-join-in">' +
+      '<button type="button" class="jn-viewer-close mz-join-close" data-join-close aria-label="Close">&#215;</button>' +
+      '<h2 id="mz-join-title">' + esc(g.join) + '</h2>' + getsList(data.site.founding) + signupForm(ctx, data) + '</div></dialog>';
+  }
+  /* The name across the top of a list page, with the way to join beside it. */
+  function listTop(ctx, data) {
+    var s = data.site;
+    return '<header class="ls-top"><a class="ls-home" href="' + ctx.link('grid') + '" aria-label="' + esc(s.name) + ', front page">' + logo() +
+      '<span class="wordmark">' + esc(s.name) + '</span></a><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(s.grid.join) + '</button></header>';
+  }
+  function listFoot(ctx, data) {
+    var s = data.site;
+    return '<footer class="ls-foot"><a href="' + ctx.link('grid') + '">' + esc(s.name) + '</a><a href="' + ctx.link('lists') + '">All the lists</a>' +
+      '<a href="https://www.instagram.com/' + esc(s.instagram) + '/">Instagram</a><a href="mailto:' + esc(s.email) + '">Contact</a><span>' + esc(s.grid.foot) + '</span></footer>';
+  }
+  function listCard(ctx, item, k) {
+    var t = listParts(item.caption);
+    return '<a class="ls-card" href="' + ctx.link('list', item.slug) + '"><img src="' + ctx.img(item.image) + '" alt="" loading="' + (k < 4 ? 'eager' : 'lazy') + '">' +
+      '<span class="ls-card-title">' + esc(t.title) + '</span><span class="ls-card-date">' + esc(niceDate(item.timestamp)) + '</span></a>';
+  }
+  /* One list: its slides to swipe through, and everything they say written out beside them. */
+  function listPage(ctx, data, item) {
+    var s = data.site, f = s.founding, lists = data.lists || [], at = lists.indexOf(item), t = listParts(item.caption);
+    var others = lists.filter(function (l) { return l !== item; }).slice(0, 4);
+    return '<div class="jn mz ls">' + listTop(ctx, data) +
+      '<main class="ls-wrap"><div class="ls-media"><div class="mz-cell mz-pic mz-show ls-show" data-show>' +
+      '<div class="mz-show-track" tabindex="0" aria-label="' + esc(t.title) + ', the slides">' + item.slides.map(function (im, k) {
+        return '<a class="mz-show-slide" href="' + esc(item.permalink) + '" data-archive="' + at + '" data-slide="' + k + '">' +
+          '<img src="' + ctx.img(im) + '" alt="' + esc(t.title) + ', slide ' + (k + 1) + '" loading="' + (k < 2 ? 'eager' : 'lazy') + '"></a>';
+      }).join('') + '</div><div class="mz-show-bars" aria-hidden="true">' + item.slides.map(function () { return '<span><i></i></span>'; }).join('') + '</div></div></div>' +
+      '<article class="ls-text"><p class="ls-crumb"><a href="' + ctx.link('lists') + '">The lists</a></p><h1>' + esc(t.title) + '</h1>' +
+      '<p class="ls-date"><time datetime="' + esc(String(item.timestamp).slice(0, 10)) + '">' + esc(niceDate(item.timestamp)) + '</time></p>' +
+      t.blocks.map(function (b) { return b.h ? '<h2>' + esc(b.h) + '</h2>' : '<p>' + esc(b.p) + '</p>'; }).join('') +
+      '<p class="ls-insta"><a href="' + esc(item.permalink) + '" target="_blank" rel="noopener">See it on Instagram</a></p></article></main>' +
+      '<section class="mz-cell mz-band ls-band"><div class="mz-band-say"><h2>' + esc(f.getsTitle) + '</h2>' + getsList(f) + '</div>' +
+      '<div class="mz-band-form">' + quickForm(data, true) + '</div></section>' +
+      (others.length ? '<section class="ls-more"><h2>More lists</h2><div class="ls-cards">' + others.map(function (o, k) { return listCard(ctx, o, k + 4); }).join('') + '</div></section>' : '') +
+      listFoot(ctx, data) + joinParts(ctx, data) + listViewer('https://www.instagram.com/' + esc(s.instagram) + '/') + '</div>';
+  }
+  /* Every list, newest first. */
+  function listsIndex(ctx, data) {
+    var s = data.site, lists = data.lists || [];
+    return '<div class="jn mz ls">' + listTop(ctx, data) +
+      '<main class="ls-index"><h1>' + esc(s.grid.listsTitle) + '</h1><p class="ls-lede">' + esc(s.grid.listsIntro) + '</p>' +
+      '<div class="ls-cards">' + lists.map(function (l, k) { return listCard(ctx, l, k); }).join('') + '</div></main>' +
+      '<section class="mz-cell mz-band ls-band"><div class="mz-band-say"><h2>' + esc(s.founding.getsTitle) + '</h2>' + getsList(s.founding) + '</div>' +
+      '<div class="mz-band-form">' + quickForm(data, true) + '</div></section>' +
+      listFoot(ctx, data) + joinParts(ctx, data) + '</div>';
+  }
+
   /* The grid page: the look of the first Wonder List site. Four columns of tiles on black with thin lines
      between them, pictures mixed with short lines of text. The pictures are the latest Instagram posts and
      the slides of each list; choosing one opens its list. "Become a member" opens the sign-up. */
@@ -840,22 +972,8 @@
     function pic() { return tile(pics.length ? pics[at++ % pics.length] : null, false, at <= 3); }
     function big() { var t = bigs[bigAt++]; return tile(t || (pics.length ? pics[at++ % pics.length] : null), true, bigAt === 1, bigAt === 1); }
     function text(words, kind) { return '<div class="mz-cell mz-text' + (kind ? ' ' + kind : '') + '"><p>' + esc(words) + '</p></div>'; }
-    // A short form that sits in the grid itself. It hands what was typed to the full sign-up, which sends it.
-    function quick(wide) {
-      return '<form class="mz-quick' + (wide ? ' mz-quick-wide' : '') + '" data-quick novalidate>' +
-        '<label><span class="sr">First name</span><input name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="First name"></label>' +
-        '<label><span class="sr">Email address</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email address" required></label>' +
-        (wide ? '<label><span class="sr">Mobile number, optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Mobile (optional)"></label>' : '') +
-        '<button type="submit" class="mz-btn mz-btn-solid">' + esc(g.join) + '</button>' +
-        '<p class="form-msg" role="alert"></p></form>' +
-        '<p class="mz-note mz-quick-note">' + esc(wide ? f.freeLine : g.freeNote) + '</p>' +
-        '<p class="mz-member" data-member><button type="button" data-join-jump>' + esc(g.member) + '</button></p>';
-    }
-    var gets = !f.gets ? '' : '<div class="jn-gets">' + f.gets.map(function (col) {
-      return '<div class="jn-gets-col"><ul>' + col.items.map(function (it) {
-        return '<li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(it) + '</span></li>';
-      }).join('') + '</ul></div>';
-    }).join('') + '</div>';
+    function quick(wide) { return quickForm(data, wide); }
+    var gets = getsList(f);
     var instaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>';
     var w = g.words;
     var fanCount = data.instagram && data.instagram.followers;
@@ -883,13 +1001,20 @@
       '<div class="mz-cell mz-text"><p>' + esc(g.soon) + '</p><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(g.join) + '</button><p class="mz-note">' + esc(g.free) + '</p></div>',
       '<a class="mz-cell mz-text mz-icon" href="' + insta + '" aria-label="The Wonder List on Instagram">' + instaIcon + '</a>'
     ];
-    var dialog = '<dialog class="mz-join" data-join-dialog aria-labelledby="mz-join-title"><div class="mz-join-in">' +
-      '<button type="button" class="jn-viewer-close mz-join-close" data-join-close aria-label="Close">&#215;</button>' +
-      '<h2 id="mz-join-title">' + esc(g.join) + '</h2>' + gets + signupForm(ctx, data) + '</div></dialog>';
-    var bar = '<div class="jn-bar" data-join-bar hidden><button type="button" class="btn btn-fill" data-join-jump>' + esc(g.join) + '</button></div>';
+    // Under the tiles, in plain text: the newest lists with their opening lines, and the usual questions. This is
+    // what a search engine or an AI answer can quote, since the tiles themselves are pictures.
+    var lists = (data.lists || []).slice(0, 6);
+    var latest = !lists.length ? '' : '<section class="mz-latest" aria-labelledby="mz-latest-h"><h2 id="mz-latest-h">' + esc(g.latestTitle) + '</h2><div class="mz-rows">' +
+      lists.map(function (l) {
+        var t = listParts(l.caption);
+        return '<article class="mz-row"><a href="' + ctx.link('list', l.slug) + '"><h3>' + esc(t.title) + '</h3><p class="mz-row-date">' + esc(niceDate(l.timestamp)) + '</p>' +
+          '<p>' + esc(clip(t.intro, 190)) + '</p><span class="mz-row-go">Read the list</span></a></article>';
+      }).join('') + '</div><p class="mz-latest-all"><a class="mz-btn mz-btn-line" href="' + ctx.link('lists') + '">' + esc(g.listsAll) + '</a></p></section>';
+    var faq = !(g.faq && g.faq.length) ? '' : '<section class="mz-faq" aria-labelledby="mz-faq-h"><h2 id="mz-faq-h">' + esc(g.faqTitle) + '</h2><dl class="mz-rows">' +
+      g.faq.map(function (q) { return '<div class="mz-row"><dt>' + esc(q.q) + '</dt><dd>' + esc(q.a) + '</dd></div>'; }).join('') + '</dl></section>';
     return '<div class="jn mz mz-live"><noscript><style>.mz-live .mz-cell > * { opacity: 1 !important; animation: none !important; }</style></noscript>' +
-      '<main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' +
-      '<p class="mz-foot">' + esc(g.foot) + '</p></main>' + bar + dialog + (posts.length ? listViewer(insta) : '') + '</div>';
+      '<main class="mz-wrap"><div class="mz-grid">' + cells.join('') + '</div>' + latest + faq +
+      '<p class="mz-foot">' + esc(g.foot) + '</p></main>' + joinParts(ctx, data) + (posts.length ? listViewer(insta) : '') + '</div>';
   }
 
   /* The page to put in the Instagram bio. */
@@ -924,7 +1049,7 @@
 
   /* ---------- routing and rendering ---------- */
 
-  var PREFIXES = ['place', 'guide', 'area', 'occasion', 'category', 'feature'];
+  var PREFIXES = ['place', 'guide', 'area', 'occasion', 'category', 'feature', 'list'];
   function parse(hash) {
     var h = String(hash || '').replace(/^#/, '');
     if (!h || h === 'home') return { name: 'home' };
@@ -946,7 +1071,18 @@
       return { title: s.founding.title + ' | ' + s.name, description: s.founding.summary, item: { image: s.founding.share || s.founding.image }, meta: meta, html: join(ctx, data) };
     }
     else if (route.name === 'grid' && s.grid) {
-      return { title: s.name + ': ' + s.grid.tagline, description: s.founding.summary, item: { image: s.founding.share || s.founding.image }, meta: meta, html: grid(ctx, data) };
+      meta.faq = s.grid.faq || [];
+      meta.lists = (data.lists || []).slice(0, 6);
+      return { title: s.grid.title || s.name + ': ' + s.grid.tagline, description: s.grid.description || s.founding.summary, item: { image: s.founding.share || s.founding.image }, meta: meta, html: grid(ctx, data) };
+    }
+    else if (route.name === 'lists' && s.grid) {
+      meta.lists = data.lists || [];
+      return { title: s.grid.listsTitle + ' | ' + s.name, description: s.grid.listsIntro, item: { image: s.founding.share || s.founding.image }, meta: meta, html: listsIndex(ctx, data) };
+    }
+    else if (route.name === 'list' && s.grid && (item = byslug(data.lists || [], route.slug))) {
+      var lt = listParts(item.caption);
+      meta.article = item;
+      return { title: lt.title + ' | ' + s.name, description: clip(lt.intro || s.grid.description || s.founding.summary, 158), item: { image: item.image, name: lt.title }, meta: meta, html: listPage(ctx, data, item) };
     }
     else if (route.name === 'my-list') { body = mylist(ctx, data); title = 'My List | ' + s.name; desc = 'Places you have saved on The Wonder List.'; }
     else if (route.name === 'links') { body = links(ctx, data); title = 'Start here | ' + s.name; active = ''; }
@@ -1315,6 +1451,38 @@
     });
 
     // The sign-up page
+    // A list shown slide by slide moves on every few seconds while it is on screen, until someone takes over.
+    var showCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The lead list moves on a slide every few seconds while it is on screen, until someone takes over by
+    // swiping, scrolling or pressing a key. The bars along the top show where it has got to.
+    [].forEach.call(rootEl.querySelectorAll('[data-show]'), function (show) {
+      var track = show.querySelector('.mz-show-track'), bars = [].slice.call(show.querySelectorAll('.mz-show-bars span'));
+      var count = track.children.length, timer = null, auto = !showCalm && count > 1 && 'IntersectionObserver' in window;
+      var at = function () { return track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0; };
+      var paint = function () {
+        var i = at();
+        bars.forEach(function (b, k) { b.classList.toggle('is-done', k < i); b.classList.toggle('is-on', k === i); });
+      };
+      var rest = function () { clearInterval(timer); timer = null; show.classList.remove('is-auto'); };
+      track.addEventListener('scroll', paint, { passive: true });
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        track.addEventListener(ev, function () { auto = false; rest(); }, { passive: true });
+      });
+      if (auto) {
+        new IntersectionObserver(function (entries) {
+          if (!auto) return;
+          if (entries[0].isIntersecting && !timer) {
+            show.classList.add('is-auto');
+            timer = setInterval(function () {
+              var next = at() + 1;
+              track.scrollTo({ left: (next >= count ? 0 : next) * track.clientWidth, behavior: 'smooth' });
+            }, 3400);
+          } else if (!entries[0].isIntersecting) rest();
+        }, { threshold: 0.5 }).observe(show);
+      }
+      paint();
+    });
+
     // The grid page: what is in each tile slides up into place, tiles at slightly different moments, as the
     // page arrives and then as more of it is scrolled into view.
     var mz = rootEl.querySelector('.mz-live');
@@ -1337,35 +1505,6 @@
         }, { threshold: 0.05 });
         mzCells.forEach(function (cell) { mzWatch.observe(cell); });
       }
-      // The lead list moves on a slide every few seconds while it is on screen, until someone takes over by
-      // swiping, scrolling or pressing a key. The bars along the top show where it has got to.
-      [].forEach.call(mz.querySelectorAll('[data-show]'), function (show) {
-        var track = show.querySelector('.mz-show-track'), bars = [].slice.call(show.querySelectorAll('.mz-show-bars span'));
-        var count = track.children.length, timer = null, auto = !mzCalm && count > 1 && 'IntersectionObserver' in window;
-        var at = function () { return track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0; };
-        var paint = function () {
-          var i = at();
-          bars.forEach(function (b, k) { b.classList.toggle('is-done', k < i); b.classList.toggle('is-on', k === i); });
-        };
-        var rest = function () { clearInterval(timer); timer = null; show.classList.remove('is-auto'); };
-        track.addEventListener('scroll', paint, { passive: true });
-        ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
-          track.addEventListener(ev, function () { auto = false; rest(); }, { passive: true });
-        });
-        if (auto) {
-          new IntersectionObserver(function (entries) {
-            if (!auto) return;
-            if (entries[0].isIntersecting && !timer) {
-              show.classList.add('is-auto');
-              timer = setInterval(function () {
-                var next = at() + 1;
-                track.scrollTo({ left: (next >= count ? 0 : next) * track.clientWidth, behavior: 'smooth' });
-              }, 3400);
-            } else if (!entries[0].isIntersecting) rest();
-          }, { threshold: 0.5 }).observe(show);
-        }
-        paint();
-      });
     }
 
     var fullForm = rootEl.querySelector('[data-signup-full]');
@@ -1635,9 +1774,9 @@
         // The phone's back button closes the list, where it would otherwise leave the page.
         var vBack = false;
         var vClose = function () { if (viewer.open) viewer.close(); };
-        each('[data-list]', function (link) {
+        each('[data-list], [data-archive]', function (link) {
           link.addEventListener('click', function (e) {
-            var po = vPosts[+link.getAttribute('data-list')];
+            var po = link.hasAttribute('data-archive') ? (data.lists || [])[+link.getAttribute('data-archive')] : vPosts[+link.getAttribute('data-list')];
             if (!po) return;
             e.preventDefault();
             var t = postText(po);
@@ -1725,5 +1864,5 @@
     go();
   }
 
-  return { makeCtx: makeCtx, render: render, parse: parse, mount: mount, start: start, planEvening: planEvening, slugify: slugify, liveAreas: liveAreas, liveOccasions: liveOccasions, liveFeatures: liveFeatures };
+  return { makeCtx: makeCtx, render: render, parse: parse, mount: mount, start: start, planEvening: planEvening, slugify: slugify, liveAreas: liveAreas, liveOccasions: liveOccasions, liveFeatures: liveFeatures, listParts: listParts };
 });
