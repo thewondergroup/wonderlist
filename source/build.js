@@ -201,41 +201,61 @@ function copyShared(out, inlineFonts) {
   if (inlineFonts && data.instagram.followers && previewData.instagram) previewData.instagram.followers = data.instagram.followers;
   const shown = inlineFonts ? previewData
     : data.instagram.sample && !data.site.showSamples ? Object.assign({}, data, { instagram: { sample: true, posts: [] } }) : data;
-  write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(shown).replace(/</g, '\\u003c') + ';\n');
+  // While holding, the pages that go out need only the site's wording and the Instagram posts, so the guide's
+  // places, guides, areas and news stay behind.
+  const sent = inlineFonts || GUIDE_OUT ? shown : Object.assign({}, shown, { places: [], guides: [], areas: [], news: [] });
+  write(path.join(out, 'js/content.js'), 'window.WL_CONTENT = ' + JSON.stringify(sent).replace(/</g, '\\u003c') + ';\n');
   // The feed for the app: same content the pages are built from.
-  write(path.join(out, 'api/places.json'), JSON.stringify(data.places, null, 2));
-  write(path.join(out, 'api/guides.json'), JSON.stringify(data.guides, null, 2));
-  write(path.join(out, 'api/areas.json'), JSON.stringify(data.areas, null, 2));
-  write(path.join(out, 'api/news.json'), JSON.stringify(data.news, null, 2));
-  write(path.join(out, 'api/site.json'), JSON.stringify(data.site, null, 2));
+  if (inlineFonts || GUIDE_OUT) write(path.join(out, 'api/places.json'), JSON.stringify(data.places, null, 2));
+  if (inlineFonts || GUIDE_OUT) write(path.join(out, 'api/guides.json'), JSON.stringify(data.guides, null, 2));
+  if (inlineFonts || GUIDE_OUT) write(path.join(out, 'api/areas.json'), JSON.stringify(data.areas, null, 2));
+  if (inlineFonts || GUIDE_OUT) write(path.join(out, 'api/news.json'), JSON.stringify(data.news, null, 2));
+  if (inlineFonts || GUIDE_OUT) write(path.join(out, 'api/site.json'), JSON.stringify(data.site, null, 2));
 }
 
 /* ---- static site ---- */
 const today = new Date().toISOString().slice(0, 10);
-// While "holding" is on, the sign-up page is the front door and the guide's homepage sits at home.html.
+// While "holding" is on, a sign-up page is the front door: the grid page when site.json says "front": "grid",
+// otherwise the first sign-up page. Nothing of the guide goes out at all (its pages, its data, its feed), since
+// it is still sample content and holds things that stay under wraps until launch. Set "showGuide": true to put
+// the guide's pages back beside it for testing, as they were (homepage at home.html).
 const HOLDING = !!data.site.holding;
+const FRONT = !HOLDING ? 'home' : (data.site.front === 'grid' && data.site.grid ? 'grid' : 'join');
+const GUIDE_OUT = !HOLDING || !!data.site.showGuide;
 const pages = [
-  { file: 'index.html', route: { name: HOLDING ? 'join' : 'home' } },
-  HOLDING ? { file: 'home.html', route: { name: 'home' } } : null,
-  { file: 'join.html', route: { name: 'join' }, canonical: HOLDING ? 'index.html' : null },
+  { file: 'index.html', route: { name: FRONT } },
+  HOLDING && GUIDE_OUT ? { file: 'home.html', route: { name: 'home' } } : null,
+  { file: 'join.html', route: { name: 'join' }, canonical: FRONT === 'join' ? 'index.html' : null },
+  // The first Wonder List site's grid, rebuilt.
+  data.site.grid ? { file: 'grid.html', route: { name: 'grid' }, canonical: FRONT === 'grid' ? 'index.html' : null } : null,
+  { file: '404.html', route: { name: 'missing' } }
+].filter(Boolean).concat(!GUIDE_OUT ? [] : [
   { file: 'places.html', route: { name: 'places' } },
   { file: 'guides.html', route: { name: 'guides' } },
   { file: 'roulette.html', route: { name: 'roulette' } },
   { file: 'gold.html', route: { name: 'gold' } },
   { file: 'links.html', route: { name: 'links' } },
-  // The first Wonder List site's grid, rebuilt. Kept beside the sign-up page while it is being tried.
-  data.site.grid ? { file: 'grid.html', route: { name: 'grid' } } : null,
-  { file: 'my-list.html', route: { name: 'my-list' } },
-  { file: '404.html', route: { name: 'missing' } }
-].filter(Boolean)
+  { file: 'my-list.html', route: { name: 'my-list' } }
+]
   .concat(data.places.map((p) => ({ file: `places/${p.slug}.html`, route: { name: 'place', slug: p.slug }, lastmod: p.updated })))
   .concat(data.guides.map((g) => ({ file: `guides/${g.slug}.html`, route: { name: 'guide', slug: g.slug }, lastmod: g.updated })))
   .concat(data.site.categories.map((c) => ({ file: `london/${c.slug}.html`, route: { name: 'category', slug: c.slug } })))
   .concat(WL.liveAreas(data).map((a) => ({ file: `london/${a.slug}.html`, route: { name: 'area', slug: a.slug } })))
   .concat(WL.liveOccasions(data).map((o) => ({ file: `london/${WL.slugify(o)}.html`, route: { name: 'occasion', slug: WL.slugify(o) } })))
-  .concat(WL.liveFeatures(data).map((f) => ({ file: `london/${f.slug}.html`, route: { name: 'feature', slug: f.slug } })));
+  .concat(WL.liveFeatures(data).map((f) => ({ file: `london/${f.slug}.html`, route: { name: 'feature', slug: f.slug } }))));
 
 const INDEXABLE = data.site.indexable !== false;
+// While holding, search engines read the front page only (and the same page at its other address).
+const searchable = (pg) => pg.route.name !== 'missing' && (HOLDING ? (pg.file === 'index.html' || pg.canonical === 'index.html' || (GUIDE_OUT && INDEXABLE)) : (INDEXABLE || pg.route.name === 'join'));
+// The link home is worked out in the page, because the site lives in a folder on the test address and at the top of its own domain.
+const notFound = () => `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | ${esc(data.site.name)}</title><meta name="robots" content="noindex">
+<style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#111;color:#fff;font:300 18px/1.5 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;text-align:center}h1{margin:0;font-size:15px;font-weight:400;letter-spacing:.32em;text-transform:uppercase}p{margin:0;color:rgba(255,255,255,.8)}a{display:inline-block;padding:14px 26px;background:#ac967e;color:#111;font-size:14px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}a:focus-visible{outline:2px solid #fff;outline-offset:3px}</style></head>
+<body><h1>${esc(data.site.name)}</h1><p>That page is not here.</p><a id="home" href="/">Go to the front page</a>
+<script>(function(){var p=location.pathname.split('/');document.getElementById('home').href=/\.github\.io$/.test(location.hostname)&&p[1]?'/'+p[1]+'/':'/';})();</script>
+</body></html>
+`;
 function buildStatic(dist) {
 copyShared(dist, false);
 const seen = new Set();
@@ -248,7 +268,9 @@ pages.forEach((pg) => {
   // The sign-up page is real, so search engines may read it even while the guide is still sample content.
   // While sample lists are on show, it is kept out of search too.
   const samplesOnShow = data.instagram.sample && data.site.showSamples;
-  const hide = (!INDEXABLE && pg.route.name !== 'join') || (samplesOnShow && pg.route.name === 'join');
+  const hide = !searchable(pg) || (samplesOnShow && (pg.route.name === 'join' || pg.route.name === 'grid'));
+  // While holding, the not-found page stands alone: no menus leading to pages that are not there.
+  if (HOLDING && !GUIDE_OUT && pg.route.name === 'missing') { write(path.join(dist, pg.file), notFound()); return; }
   const img = out.item && out.item.image ? out.item.image : 'dining-room.jpg';
   write(path.join(dist, pg.file), doc({
     title: out.title, description: out.description, body: out.html, base, url,
@@ -259,7 +281,7 @@ pages.forEach((pg) => {
   }));
 });
 
-const listed = pages.filter((p) => !['404.html', 'links.html', 'my-list.html'].includes(p.file) && !p.canonical && (INDEXABLE || p.route.name === 'join'));
+const listed = pages.filter((p) => !['404.html', 'links.html', 'my-list.html'].includes(p.file) && !p.canonical && searchable(p));
 write(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   listed.map((p) => `  <url><loc>${pageUrl(p.file)}</loc><lastmod>${p.lastmod || today}</lastmod></url>`).join('\n') + '\n</urlset>\n');
 
@@ -271,7 +293,7 @@ write(path.join(dist, 'robots.txt'), !INDEXABLE ? 'User-agent: *\nAllow: /\n\nSi
   'Sitemap: ' + SITE + '/sitemap.xml', ''].join('\n'));
 
 const rfc822 = (iso) => new Date(iso + 'T09:00:00Z').toUTCString();
-write(path.join(dist, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+if (GUIDE_OUT) write(path.join(dist, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>${esc(data.site.name)}</title>
 <link>${SITE}/</link>
@@ -289,7 +311,7 @@ buildStatic(path.join(repo, 'docs'));
 /* ---- preview (one page, hash routes, fonts inlined) ---- */
 const prev = path.join(root, 'preview');
 copyShared(prev, true);
-const home = WL.render(WL.makeCtx('app', '', data.site), previewData, { name: HOLDING ? 'join' : 'home' });
+const home = WL.render(WL.makeCtx('app', '', data.site), previewData, { name: FRONT });
 write(path.join(prev, 'index.html'), doc({
   title: 'The Wonder List', description: data.site.description, base: '',
   search: 'Preview of The Wonder List website. It opens on a sign-up page for founding members and news, with a gold membership card that takes your name, and also holds a sample guide to restaurants, bars and hotels in London with guides, a roulette that plans an evening and a saved list. Dark, editorial, black and gold.',

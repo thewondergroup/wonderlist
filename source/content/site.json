@@ -115,6 +115,7 @@
     }
   ],
   "holding": true,
+  "front": "grid",
   "signup": {
     "endpoint": "https://script.google.com/macros/s/AKfycbyuOHoIY5hApjHlPHp717uGM2aJUQvqo9q4oIpeXgNWCJ4JWKsDum0qFa3ImJZKRmRL/exec",
     "privacyUrl": ""
@@ -278,7 +279,8 @@
       "done": "Thank you. We will look out for places near {postcode}."
     },
     "getsTitle": "Join free and you get",
-    "newsOnly": false
+    "newsOnly": false,
+    "share": "share.jpg"
   },
   "showSamples": true,
   "grid": {

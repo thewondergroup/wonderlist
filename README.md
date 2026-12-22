@@ -50,7 +50,11 @@ The same content is published as plain JSON, so the app can read it and nothing 
 
 The page where people join as a founding member or for news only. Its wording lives under `founding` in `source/content/site.json`.
 
-While `"holding"` is `true` in `site.json`, the sign-up page is the front door (`index.html`) and the guide's homepage sits at `home.html`. Set it to `false` when the guide is ready, and the guide becomes the homepage with the sign-up page at `join.html`.
+While `"holding"` is `true` in `site.json`, a sign-up page is the front door (`index.html`): the grid page when `"front"` is `"grid"`, otherwise this page. The other one stays at `join.html` or `grid.html`, kept out of search. Nothing of the guide is published while holding: not its pages, its data, its feed or the copy of `site.json`, because it is sample content and holds things that are under wraps until launch. Only the front page is offered to search engines. Unknown addresses get a plain not-found page with a link home. To see the guide pages beside it again for testing, set `"showGuide": true`. The preview (`source/preview/`) always holds everything.
+
+Set `"holding"` to `false` when the guide is ready, and the guide becomes the homepage with the sign-up pages at `join.html` and `grid.html`.
+
+Links shared on social media show `source/assets/img/share.jpg` (the logo on black), set by `founding.share`.
 
 Sign-ups are posted to the address in `signup.endpoint` in `site.json`. Until that is set, the form sends nothing and says so. `source/signup/google-sheet.gs` is a ready-made receiver that writes each sign-up to a Google Sheet, with the steps at the top of the file. Any service that accepts a posted form (email, name, type, source, page) works too. The form cannot see the receiver's reply, so test a sign-up yourself after connecting it.
 

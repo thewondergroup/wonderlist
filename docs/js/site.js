@@ -943,10 +943,10 @@
     else if (route.name === 'gold') { body = gold(ctx, data); title = 'The Gold Card | ' + s.name; desc = s.gold.intro; }
     else if (route.name === 'join') {
       meta.faq = s.founding.faq;
-      return { title: s.founding.title + ' | ' + s.name, description: s.founding.summary, item: { image: s.founding.image }, meta: meta, html: join(ctx, data) };
+      return { title: s.founding.title + ' | ' + s.name, description: s.founding.summary, item: { image: s.founding.share || s.founding.image }, meta: meta, html: join(ctx, data) };
     }
     else if (route.name === 'grid' && s.grid) {
-      return { title: s.name + ': ' + s.grid.tagline, description: s.founding.summary, item: { image: s.founding.image }, meta: meta, html: grid(ctx, data) };
+      return { title: s.name + ': ' + s.grid.tagline, description: s.founding.summary, item: { image: s.founding.share || s.founding.image }, meta: meta, html: grid(ctx, data) };
     }
     else if (route.name === 'my-list') { body = mylist(ctx, data); title = 'My List | ' + s.name; desc = 'Places you have saved on The Wonder List.'; }
     else if (route.name === 'links') { body = links(ctx, data); title = 'Start here | ' + s.name; active = ''; }
@@ -1707,12 +1707,13 @@
     var ctx = makeCtx('app', '', data.site), app = document.getElementById('app');
     function go() {
       var bare = !location.hash || location.hash === '#';
-      var out = render(ctx, data, bare && data.site.holding ? { name: 'join' } : parse(location.hash));
+      var front = data.site.front === 'grid' && data.site.grid ? 'grid' : 'join';
+      var out = render(ctx, data, bare && data.site.holding ? { name: front } : parse(location.hash));
       app.innerHTML = out.html;
       document.title = out.title;
       mount(app, data, ctx);
       // Preview only: a small switch between the two pages being tried, since nothing on either links to the other.
-      var shown = bare ? 'join' : parse(location.hash).name;
+      var shown = bare ? front : parse(location.hash).name;
       if (data.site.grid && (shown === 'join' || shown === 'grid')) {
         app.insertAdjacentHTML('beforeend', '<nav class="pv-switch" aria-label="Preview pages">' +
           '<a href="#join"' + (shown === 'join' ? ' aria-current="page"' : '') + '>Sign-up page</a>' +
