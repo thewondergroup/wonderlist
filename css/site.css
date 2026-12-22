@@ -1709,3 +1709,21 @@ a.mz-text:hover p { color: var(--gold); }
 .mz-live .mz-agency em { font-family: inherit; font-style: normal; }
 
 .mz-live .mz-btn, .mz-live .mz-row-go, .mz-live .jn-bar .btn, .mz-live .jn-submit { font-size: var(--t-s); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ---------- The grid page: a bigger name in the first tile ----------
+   The mark, the wordmark and the strapline were small beside the headline. The wordmark is one line of widely
+   spaced capitals, so its size follows the tile's width (a quarter of the page) and it always stops short of the
+   tile's edges. The strapline moves up from small print to the text size where the tile is wide enough. */
+.mz-live .mz-brand { gap: 14px; padding-left: 3%; padding-right: 3%; }
+.mz-live .mz-brand svg { width: clamp(46px, 6.2vw, 84px); }
+.mz-live .mz-brand .wordmark { font-size: clamp(11.5px, calc(min(100vw - 48px, 1262px) * 0.015), 19.5px); }
+.mz-live .mz-brand .mz-brand-line { max-width: 13em; margin-top: 6px; font-weight: 300; font-size: var(--t-m); line-height: 1.4; letter-spacing: 0.045em; color: rgba(255,255,255,0.8); }
+@media (max-width: 1100px) {
+  .mz-live .mz-brand { gap: 11px; }
+  .mz-live .mz-brand .mz-brand-line { max-width: 15em; margin-top: 2px; font-weight: 400; font-size: var(--t-s); letter-spacing: 0.06em; }
+}
+@media (max-width: 760px) {
+  .mz-live .mz-brand { gap: 10px; padding-left: 16px; padding-right: 16px; }
+  .mz-live .mz-brand svg { width: 46px; }
+  .mz-live .mz-brand .wordmark { font-size: 14px; }
+}
