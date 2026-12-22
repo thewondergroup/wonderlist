@@ -147,7 +147,14 @@ function version() {
   return stamp;
 }
 
-function doc({ title, description, body, base, url, image, extraHead, script, type, search, v = '' }) {
+// The tab icon: the W mark on black. The files are made once by source/assets/icons/make.py and copied as they are.
+const ICONS = ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const icons = (base) => `<link rel="icon" href="${base}favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="${base}icon-192.png">
+<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+<link rel="manifest" href="${base}site.webmanifest">`;
+
+function doc({ title, description, body, base, url, image, extraHead, script, type, search, v = '', icon = true }) {
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -162,7 +169,7 @@ ${url ? `<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 <meta property="og:description" content="${esc(description)}">
 ${image ? `<meta property="og:image" content="${image}">\n<meta name="twitter:card" content="summary_large_image">` : ''}
 ${url && GUIDE_OUT ? `<link rel="alternate" type="application/rss+xml" title="${esc(data.site.name)} guides" href="${SITE}/feed.xml">` : ''}
-<link rel="stylesheet" href="${base}css/fonts.css">
+${icon ? icons(base) + '\n' : ''}<link rel="stylesheet" href="${base}css/fonts.css">
 <link rel="stylesheet" href="${base}css/site.css${v}">
 ${extraHead || ''}
 </head>
@@ -181,7 +188,7 @@ function write(file, text) {
   fs.writeFileSync(file, text);
 }
 // Only ever remove what the build itself writes, so the repository's own files are safe.
-const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'mail', 'places', 'guides', 'london', 'lists', 'sitemap.xml', 'robots.txt', 'llms.txt', 'feed.xml', '.nojekyll'];
+const GENERATED = ['img', 'css', 'js', 'fonts', 'api', 'video', 'mail', 'places', 'guides', 'london', 'lists', 'sitemap.xml', 'robots.txt', 'llms.txt', 'feed.xml', '.nojekyll', 'site.webmanifest'].concat(ICONS);
 function clean(out) {
   if (!fs.existsSync(out)) return;
   GENERATED.forEach((n) => fs.rmSync(path.join(out, n), { recursive: true, force: true }));
@@ -207,6 +214,14 @@ function copyShared(out, inlineFonts) {
         if (po.image && images.has(po.image)) fs.copyFileSync(path.join(root, 'assets/img', po.image), path.join(out, 'mail', 'list-' + (i + 1) + '.jpg'));
       });
     }
+  }
+  if (!inlineFonts) {
+    ICONS.forEach((f) => fs.copyFileSync(path.join(root, 'assets/icons', f), path.join(out, f)));
+    write(path.join(out, 'site.webmanifest'), JSON.stringify({
+      name: data.site.name, short_name: data.site.name, start_url: './', display: 'browser',
+      background_color: '#000000', theme_color: '#000000',
+      icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+    }, null, 1) + '\n');
   }
   write(path.join(out, 'css/site.css'), fs.readFileSync(path.join(root, 'src/site.css'), 'utf8'));
   write(path.join(out, 'css/fonts.css'), fontCss(inlineFonts));
@@ -274,10 +289,10 @@ const searchable = (pg) => pg.route.name !== 'missing' && (HOLDING ? (pg.file ==
 // The link home is worked out in the page, because the site lives in a folder on the test address and at the top of its own domain.
 const notFound = () => `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Page not found | ${esc(data.site.name)}</title><meta name="robots" content="noindex">
+<title>Page not found | ${esc(data.site.name)}</title><meta name="robots" content="noindex"><link rel="icon" id="ico" href="/favicon.ico">
 <style>html,body{height:100%;margin:0}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;background:#111;color:#fff;font:300 18px/1.5 "Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;text-align:center}h1{margin:0;font-size:15px;font-weight:400;letter-spacing:.32em;text-transform:uppercase}p{margin:0;color:rgba(255,255,255,.8)}a{display:inline-block;padding:14px 26px;background:#ac967e;color:#111;font-size:14px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}a:focus-visible{outline:2px solid #fff;outline-offset:3px}</style></head>
 <body><h1>${esc(data.site.name)}</h1><p>That page is not here.</p><a id="home" href="/">Go to the front page</a>
-<script>(function(){var p=location.pathname.split('/');document.getElementById('home').href=/\.github\.io$/.test(location.hostname)&&p[1]?'/'+p[1]+'/':'/';})();</script>
+<script>(function(){var p=location.pathname.split('/');var h=/\.github\.io$/.test(location.hostname)&&p[1]?'/'+p[1]+'/':'/';document.getElementById('home').href=h;document.getElementById('ico').href=h+'favicon.ico';})();</script>
 </body></html>
 `;
 function buildStatic(dist) {
@@ -348,7 +363,7 @@ const prev = path.join(root, 'preview');
 copyShared(prev, true);
 const home = WL.render(WL.makeCtx('app', '', data.site), previewData, { name: FRONT });
 write(path.join(prev, 'index.html'), doc({
-  title: 'The Wonder List', description: data.site.description, base: '',
+  title: 'The Wonder List', description: data.site.description, base: '', icon: false,
   search: 'Preview of The Wonder List website. It opens on a sign-up page for founding members and news, with a gold membership card that takes your name, and also holds a sample guide to restaurants, bars and hotels in London with guides, a roulette that plans an evening and a saved list. Dark, editorial, black and gold.',
   body: '<div id="app">' + home.html + '</div>', script: 'WL.start(WL_CONTENT);'
 }));

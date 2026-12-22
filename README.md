@@ -56,6 +56,8 @@ Set `"holding"` to `false` when the guide is ready, and the guide becomes the ho
 
 Links shared on social media show `source/assets/img/share.jpg` (the logo on black), set by `founding.share`.
 
+The tab icon is the W mark on black. The files are in `source/assets/icons/` and the build copies them to the top of the site. To remake them from a new mark: `python3 source/assets/icons/make.py source/assets/icons/mark-source.png source/assets/icons` (needs Pillow). The 16, 32 and 48 pixel sizes have slightly thicker lines so the mark stays readable in a browser tab.
+
 The sheet script can also email you each time someone new signs up: set `notifyTo` near the top of `source/signup/google-sheet.gs` (it is left empty in this public repository).
 
 Sign-ups are posted to the address in `signup.endpoint` in `site.json`. Until that is set, the form sends nothing and says so. `source/signup/google-sheet.gs` is a ready-made receiver that writes each sign-up to a Google Sheet, with the steps at the top of the file. Any service that accepts a posted form (email, name, type, source, page) works too. The form cannot see the receiver's reply, so test a sign-up yourself after connecting it.
