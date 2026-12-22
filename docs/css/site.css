@@ -1684,3 +1684,28 @@ a.mz-text:hover p { color: var(--gold); }
   .ls-text p { font-size: 17px; }
   .ls .ls-band, .ls-more, .ls-index, .ls-foot { width: min(100% - 24px, 1262px); }
 }
+
+/* ---------- The grid page: one type scale ----------
+   Every piece of lettering on the grid page takes one of four sizes, so nothing sits a pixel or two away from
+   its neighbour. Headings; the words on the plain tiles; text (sentences, form fields, names of lists);
+   small print (notes, dates, captions). Text is light, small print is regular so it holds up on black, and
+   buttons are the one thing in capitals. The wordmark is the logo and keeps its own face.
+   To change a size, change it here and nowhere else. */
+.mz-live { --t-xl: clamp(24px, 2.55vw, 36px); --t-l: clamp(16.5px, 1.72vw, 24px); --t-m: clamp(16px, 1.42vw, 19.5px); --t-s: 14.5px; }
+@media (max-width: 1100px) { .mz-live { --t-s: 13.5px; } }
+@media (max-width: 760px) { .mz-live { --t-xl: clamp(27px, 7.7vw, 33px); --t-l: clamp(15px, 4.7vw, 20px); --t-m: clamp(16px, 4.3vw, 17px); --t-s: 14px; } }
+
+.mz-live .mz-pitch-h, .mz-live .mz-band h2, .mz-live .mz-latest > h2, .mz-live .mz-faq > h2 { font-weight: 300; font-size: var(--t-xl); letter-spacing: 0.04em; }
+
+.mz-live .mz-text p { font-weight: 300; font-size: var(--t-l); letter-spacing: 0.05em; }
+
+.mz-live .mz-pitch p, .mz-live .mz-agency p, .mz-live .mz-quick-h, .mz-live .mz-quick input, .mz-live .mz-band .jn-gets li,
+.mz-live .mz-row h3, .mz-live .mz-row dt, .mz-live .mz-big .mz-cap b, .mz-live .mz-member button { font-weight: 300; font-size: var(--t-m); letter-spacing: 0.045em; }
+
+.mz-live .mz-text .mz-note, .mz-live .mz-band-form .mz-note, .mz-live .mz-brand .mz-brand-line, .mz-live .mz-small p,
+.mz-live .mz-cap i, .mz-live .mz-pic:not(.mz-big) .mz-cap b, .mz-live .mz-row p, .mz-live .mz-row dd, .mz-live .mz-row .mz-row-date,
+.mz-live .mz-foot, .mz-live .mz-quick .form-msg { font-weight: 400; font-size: var(--t-s); letter-spacing: 0.06em; }
+.mz-live .mz-text .mz-note, .mz-live .mz-band-form .mz-note, .mz-live .mz-brand .mz-brand-line { color: rgba(255,255,255,0.74); }
+.mz-live .mz-agency em { font-family: inherit; font-style: normal; }
+
+.mz-live .mz-btn, .mz-live .mz-row-go, .mz-live .jn-bar .btn, .mz-live .jn-submit { font-size: var(--t-s); font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
