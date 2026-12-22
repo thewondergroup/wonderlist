@@ -1727,3 +1727,28 @@ a.mz-text:hover p { color: var(--gold); }
   .mz-live .mz-brand svg { width: 46px; }
   .mz-live .mz-brand .wordmark { font-size: 14px; }
 }
+
+/* ---------- The quick sign-up form: lines, not boxes ----------
+   Two outlined boxes above a solid button read as three boxes in a stack. The fields are now a single hairline
+   each with the words centred over it, like the lines on an invitation, so everything in the tile sits on one
+   centre line and the gold button is the only solid thing. The line turns gold and thickens when a field is in use. */
+.mz-quick { gap: 4px; }
+.mz-quick input { height: 46px; padding: 0 6px; border: 0; border-bottom: 1px solid rgba(255,255,255,0.38); text-align: center; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.mz-quick input::placeholder { color: rgba(255,255,255,0.58); transition: color 0.2s ease; }
+.mz-quick input:hover { border-color: rgba(255,255,255,0.7); }
+.mz-quick input:focus, .mz-quick input:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 1px 0 var(--gold); }
+.mz-quick input:focus::placeholder { color: rgba(255,255,255,0.3); }
+/* A browser that fills the field in for someone keeps the dark tile and white lettering. */
+.mz-quick input:-webkit-autofill, .mz-quick input:-webkit-autofill:focus { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 9999s ease-out 0s; }
+.mz-quick .mz-btn { margin-top: 16px; min-height: 48px; transition: background-color 0.2s ease; }
+.mz-quick .form-msg { margin-top: 6px; }
+.mz-quick-tile { gap: 12px; }
+.mz-live .mz-quick-h { margin-bottom: 0; line-height: 1.3; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .mz-quick-tile .mz-quick { column-gap: 18px; }
+}
+@media (max-width: 760px) {
+  .mz-quick input { height: 48px; }
+  .mz-quick .mz-btn { min-height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .mz-quick input, .mz-quick input::placeholder, .mz-quick .mz-btn { transition: none; } }
