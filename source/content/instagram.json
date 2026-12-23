@@ -1,9 +1,23 @@
 {
   "sample": false,
   "account": "the.wonder.list",
-  "updated": "2026-12-22T08:37:40.412Z",
+  "updated": "2026-12-23T15:52:42.067Z",
   "followers": 75000,
   "posts": [
+    {
+      "id": "18040077632857423",
+      "type": "CAROUSEL_ALBUM",
+      "permalink": "https://www.instagram.com/p/DhST2IOpETP/",
+      "caption": "Clint Eastwood, 1930 to 2026.\n\nA much-loved hero, on screen and behind the camera. The Man with No Name, Dirty Harry, the director of Unforgiven and Million Dollar Baby. For more than sixty years, nobody did it quite like him.\n\nHe left a few stories in London, too.\n\nIn 1968, while they were filming Where Eagles Dare, Richard Burton took him to The Salisbury on St Martin’s Lane. The story goes that he disliked carrying coins, so he always told the bar staff to keep the change.\n\nYears later he was a guest at The Ivy, where the stars have gone since 1917.\n\nAnd it’s said that he loved our pubs so much, he went home to California and opened one of his own, the Hog’s Breath Inn in Carmel.\n\nIf you’re passing The Salisbury tonight, raise a glass to him.\n\nRest in peace, Clint. Thank you for all of it.",
+      "timestamp": "2026-12-23T09:30:27+0000",
+      "image": "ig-18168381472500517.jpg",
+      "slides": [
+        "ig-18168381472500517.jpg",
+        "ig-18354961543253964.jpg",
+        "ig-17913699678325491.jpg",
+        "ig-18111447434355953.jpg"
+      ]
+    },
     {
       "id": "17894822619620797",
       "type": "CAROUSEL_ALBUM",
@@ -137,26 +151,6 @@
         "ig-18358566988268177.jpg",
         "ig-18120965246012420.jpg",
         "ig-18083031818415706.jpg"
-      ]
-    },
-    {
-      "id": "17995784354859035",
-      "type": "CAROUSEL_ALBUM",
-      "permalink": "https://www.instagram.com/p/Dg7ou2NiOfg/",
-      "caption": "Christmas Day, off the usual list. Fourteen of London’s most beautiful tables for the 25th: lobster cocktails and Concorde overhead, omakase by candlelight, roast beef carved at the table, and a pudding set alight. Swipe for the menus and the stories behind each one, save for later and book fast. One tip: there’s no Tube on Christmas Day, so plan your car home. 🎄\n\n#TheWonderList #ChristmasDayLondon #LondonRestaurants #ChristmasInLondon #MayfairDining\n\nDovetale is Tom Sellers’ restaurant at 1 Hotel Mayfair; he’s the two-Michelin-starred chef behind Restaurant Story, which he opened at just 26 years old. \n\nAn après-ski Christmas in Mayfair. It starts with poached lobster skewers, then roast bronze turkey, Tournedos Rossini or sole meunière, with a Mont Blanc or sticky toffee pudding to finish. £245pp. There’s a new chef, Leonel Aguirre, and the heated terrace becomes an Alpine lodge for cocktails.\n\nFather Christmas is in the kitchen at The Peninsula. ✨\n\nBrooklands is named after the Surrey track that was the world’s first purpose-built motor racing circuit (1907) and the birthplace of British motorsport and aviation.\n\nChristmas lunch on the roof opens with seared scallop, then monkfish, before a choice of roast capon or beef. £325pp. The room is named after the world’s first purpose-built motor racing circuit, and a scale model of Concorde hangs overhead\n\nChristmas with a Latin accent in Mayfair’s newest dining room. \n\nIt starts at the crudo bar with hot prawn ceviche or sea bass tiradito, then foie gras tostada with roasted pineapple. Mains are turkey roulade with red berry and chipotle, beef fillet, or butterflied sea bass in a bouillabaisse sauce with mussels and prawns. Finish with a chocolate fondant or caramelised plantain tarte tatin. £120pp.\n\nNew York’s most famous bar is now at Claridge’s, and this is its first Christmas there. Choose roast turkey, roasted rib of beef or whole branzino, with cacio e pepe and shaved black truffle on the side, and tiramisu to finish. £500pp. \n\nDante started in 1915 as an Italian café in Greenwich Village and has been named the World’s Number One bar. \n\nStart with a Negroni. That’s the rule.\n\nFive courses in the old Whitele",
-      "timestamp": "2026-12-14T14:10:02+0000",
-      "image": "ig-18091736285305629.jpg",
-      "slides": [
-        "ig-18091736285305629.jpg",
-        "ig-18145294957620897.jpg",
-        "ig-18461721265193393.jpg",
-        "ig-18000105300060113.jpg",
-        "ig-17923672242535077.jpg",
-        "ig-18006761804808848.jpg",
-        "ig-17918342547287768.jpg",
-        "ig-18116807264269682.jpg",
-        "ig-18098611019680465.jpg",
-        "ig-18132042323288312.jpg"
       ]
     }
   ]
