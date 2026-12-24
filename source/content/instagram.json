@@ -1,9 +1,29 @@
 {
   "sample": false,
   "account": "the.wonder.list",
-  "updated": "2026-12-23T15:52:42.067Z",
+  "updated": "2026-12-24T10:40:17.267Z",
   "followers": 75000,
   "posts": [
+    {
+      "id": "17934541812432458",
+      "type": "CAROUSEL_ALBUM",
+      "permalink": "https://www.instagram.com/p/DhU2seqJA2w/",
+      "caption": "The Caviar List, updated. Eight of the most indulgent caviar dishes in London. Swipe for where to go and what to order...\n\nCaviar Kaspia, Mayfair. The baked potato that made its name in Paris, whipped until fluffy and covered in caviar. The Chesterfield Street townhouse was once members only, and is now open to everyone. Come for dinner, order the potato and make a night of it.\n\ncaviarkaspialondon\n\nDorian, Notting Hill. Pistachio ice cream topped with caviar, from the Michelin-starred neighbourhood bistro. Sweet, salty, nutty and one of the most surprising desserts in London. Save room for it.\n\ndorian.nottinghill\n\nCaviar House, Piccadilly. The Royal Fish Fillet: battered hake in a soft brioche bun, with melted American cheese, homemade tartare sauce and a generous layer of caviar. New this autumn, and £75.\n\ncaviarhouseprunier.uk\n\n45 Jermyn St, St James’s. Soft scrambled eggs on toast with smoked salmon and 10g of caviar. £60.50, and a beautiful way to start the day.\n45jermynst\n\nHeard, Covent Garden. A double smash burger with aged Cheddar, pickles and caviar, by two-Michelin-starred chef Jordan Bailey. The Covent Garden restaurant opened in November. heard.burger\n\nBrutes, Mayfair. An intimate martini bar on Bruton Place, open since June. Choose your spirit, your style and your garnish, then add a £9 caviar bump on the side. brutesofmayfair\n\n1 Lombard Street, Bank. The City institution, serving caviar and crème fraîche on golden potato rösti. At £10 each, it’s one of the best-value bites on this list. Perfect before lunch, or with a glass of something cold after work.\n\n1lombardstreet\n\nFlute, Soho. A glass of Billecart-Salmon and a 5g caviar bump for £35, on the rooftop at Broadwick Soho. Look out for the little red elephant on the spoon. broadwicksoho\n\nStaying in? The Tinned Fish Market, at Borough Market, sells caviar by the tin, from around £56 for 30g online. One last question: who’s paying? \n\nSave this, then send it to the right person. Christmas hours and menus may vary, so check before you go. ✨🎄",
+      "timestamp": "2026-12-24T09:13:27+0000",
+      "image": "ig-18087425189392024.jpg",
+      "slides": [
+        "ig-18087425189392024.jpg",
+        "ig-17952680466074249.jpg",
+        "ig-18078454421788510.jpg",
+        "ig-18083854730777734.jpg",
+        "ig-18125319043988040.jpg",
+        "ig-17933189058440208.jpg",
+        "ig-18384261703300382.jpg",
+        "ig-17896347999623861.jpg",
+        "ig-18203818624342931.jpg",
+        "ig-18096084470231194.jpg"
+      ]
+    },
     {
       "id": "18040077632857423",
       "type": "CAROUSEL_ALBUM",
@@ -133,25 +153,6 @@
       "timestamp": "2026-12-15T08:27:44+0000",
       "image": "ig-17970230286250596.jpg",
       "video": "ig-17970230286250596.mp4"
-    },
-    {
-      "id": "18115140233224677",
-      "type": "CAROUSEL_ALBUM",
-      "permalink": "https://www.instagram.com/p/Dg8Q0ZyCPlV/",
-      "caption": "Missed the Christmas Day booking window? Christmas Eve might be the better night anyway. Here are eight London tables still serving on the 24th, from a Michelin star for under £80 to Champagne under a glass atrium full of palm trees. \n\nSave this and send it to whoever’s in charge of booking 🎄\n\nWild Honey St James\n\nThe best-value star in town this Christmas Eve. Three Michelin-starred courses with a glass of Laurent-Perrier: £79 for the early sitting (5–6:15pm), or £129 if you’d rather stick around. Book the early one, then go and look at the lights like a smug genius. 🍸🎄\n\nSale e Pepe Mare at The Langham\n\nOpened this spring at The Langham, it’s already one of the year’s most talked-about Italian rooms. Its coastal, Riviera-style cooking comes in festive set menus from £75 to £125. \n\nIf you can’t do Christmas in Italy, this is the next best thing.\n\nDinings SW3  Down a quiet Knightsbridge mews, Japanese precision meets British winter produce. Choose six, seven or eight courses (£80, £120 or £180). The quail “katsu kiev” is the dish everyone talks about, followed by dry-aged mallard. 🦆 🍸\n\nMareida  For anyone who’s done turkey to death. The walls are lined with rock shipped from a Chilean mine, and the four-course menu (£95) brings salmon tartare, a lobster and smoked haddock chupe, and walnut pie. 🥧 🎄✨\n\nYour new favourite Christmas tradition.\n\nCharlie’s at Brown’s  Garlands, Christmas trees and the full Mayfair fairytale. Three courses for £190, built around a proper beef Wellington and finishing with Yule log carved from the trolley. \n\nDessert trolleys should be mandatory and Charlie’s ✨🍸\n\nThe Winter Garden at The Landmark  Marylebone’s best-kept secret: a soaring glass atrium full of palms, right by the station. Christmas Eve dinner is three courses with a glass of Perrier-Jouët, coffee and mince pies (£175, 6:30–9:30pm). \n\nIt feels like dinner somewhere warm, without the airport.\n\nClos Maggiore \nBlossom trees in December, fires crackling, fairy lights twinkling through the glass roof. It’s as romantic as London gets. Three courses and a welcome glass of bubbles for £85: think Sutton Hoo chicken with wild mushrooms, or sea trout with smoked salmon sauce.",
-      "timestamp": "2026-12-14T20:00:04+0000",
-      "image": "ig-17918310822289960.jpg",
-      "slides": [
-        "ig-17918310822289960.jpg",
-        "ig-18137746009664869.jpg",
-        "ig-17954749827349308.jpg",
-        "ig-18142980205652612.jpg",
-        "ig-17891474727496441.jpg",
-        "ig-18393753511228584.jpg",
-        "ig-18358566988268177.jpg",
-        "ig-18120965246012420.jpg",
-        "ig-18083031818415706.jpg"
-      ]
     }
   ]
 }
