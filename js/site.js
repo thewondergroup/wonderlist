@@ -38,7 +38,8 @@
           return '#' + route;
         }
         if (route === 'home') return base + (holding && site.showGuide ? 'home.html' : 'index.html');
-        if (route === 'join' || route === 'grid') return base + (route === front ? 'index.html' : route + '.html');
+        // The front page is linked by the folder, not by index.html, so its address stays clean.
+        if (route === 'join' || route === 'grid') return route === front ? (base || './') : base + route + '.html';
         if (route === 'list') return base + 'lists/' + slug + '.html';
         if (route === 'place') return base + 'places/' + slug + '.html';
         if (route === 'guide') return base + 'guides/' + slug + '.html';

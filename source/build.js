@@ -262,7 +262,8 @@ const pages = [
   HOLDING && GUIDE_OUT ? { file: 'home.html', route: { name: 'home' } } : null,
   { file: 'join.html', route: { name: 'join' }, canonical: FRONT === 'join' ? 'index.html' : null },
   // The first Wonder List site's grid, rebuilt.
-  data.site.grid ? { file: 'grid.html', route: { name: 'grid' }, canonical: FRONT === 'grid' ? 'index.html' : null } : null,
+  // When the grid is the front page it has one address, the top of the site. grid.html only sends old links there.
+  data.site.grid ? { file: 'grid.html', route: { name: 'grid' }, canonical: FRONT === 'grid' ? 'index.html' : null, moved: FRONT === 'grid' ? './' : null } : null,
   { file: '404.html', route: { name: 'missing' } }
 ].filter(Boolean)
   // The lists: one page each, and a page of them all.
@@ -295,6 +296,15 @@ const notFound = () => `<!doctype html>
 <script>(function(){var p=location.pathname.split('/');var h=/\.github\.io$/.test(location.hostname)&&p[1]?'/'+p[1]+'/':'/';document.getElementById('home').href=h;document.getElementById('ico').href=h+'favicon.ico';})();</script>
 </body></html>
 `;
+// A page that has moved: it sends the visitor on at once, keeping anything after ? or # in the address, and tells
+// search engines where the real page is. (The site has no server of its own to do this.)
+const movedTo = (to, url) => `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>${esc(data.site.name)}</title>
+<link rel="canonical" href="${url}">
+<script>location.replace(${JSON.stringify(to)} + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=${to}">
+</head><body><p><a href="${to}">${esc(data.site.name)}</a></p></body></html>
+`;
 function buildStatic(dist) {
 copyShared(dist, false);
 const seen = new Set();
@@ -304,6 +314,7 @@ pages.forEach((pg) => {
   const base = pg.file.includes('/') ? '../' : '';
   const out = WL.render(WL.makeCtx('static', base, data.site), data, pg.route);
   const url = pageUrl(pg.canonical || pg.file);
+  if (pg.moved) { write(path.join(dist, pg.file), movedTo(pg.moved, url)); return; }
   // The sign-up page is real, so search engines may read it even while the guide is still sample content.
   // While sample lists are on show, it is kept out of search too.
   const samplesOnShow = data.instagram.sample && data.site.showSamples;
