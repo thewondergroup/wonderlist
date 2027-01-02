@@ -1760,3 +1760,14 @@ a.mz-text:hover p { color: var(--gold); }
 .mz-quick .mz-btn { padding: 0 4px; white-space: nowrap; }
 @media (min-width: 1101px) and (max-width: 1320px) { .mz-live .mz-quick-tile .mz-btn { letter-spacing: 0.09em; } }
 @media (max-width: 340px) { .mz-live .mz-quick .mz-btn, .mz .jn-bar .btn { letter-spacing: 0.08em; } }
+
+/* ---------- The top of the page: fewer voices ----------
+   The line under the headline is one short sentence, a shade dimmer, so the headline stands on its own.
+   On phones the wordmark is not shown (it is still there for search engines and screen readers): the picture
+   straight below carries the name, so the top is the mark, the headline and one line. */
+.mz-live .mz-pitch p { max-width: 17em; margin-left: auto; margin-right: auto; color: rgba(255,255,255,0.72); }
+@media (max-width: 760px) {
+  .mz-live .mz-brand { padding-top: 34px; padding-bottom: 8px; }
+  .mz-live .mz-brand svg { width: 58px; }
+  .mz-live .mz-brand .wordmark { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
