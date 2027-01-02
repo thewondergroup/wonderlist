@@ -23,6 +23,15 @@
 
   /* While "holding" is on in site.json, the sign-up page is the front door (index.html)
      and the guide's own homepage moves to home.html. */
+  /* A short code from an email address and a day number. The sign-up form sends it and the sheet's script works
+     out the same code, so a sign-up that never ran this page's own form does not match. Keep it identical to
+     proof() in source/signup/google-sheet.gs. */
+  function proof(email, day) {
+    var text = String(email || '').trim().toLowerCase() + '|wl|' + day, h = 5381;
+    for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
   function makeCtx(mode, base, site) {
     base = base || '';
     var holding = !!(site && site.holding);
@@ -1384,8 +1393,19 @@
     // Sign-up forms. They post to the address in site.json (signup.endpoint); until that is set nothing is sent.
     var endpoint = data.site.signup && data.site.signup.endpoint;
     var live = !!endpoint && ctx && ctx.mode !== 'app';
+    // Signs that a person filled the form in on this site, checked by the sheet's script before it sends a
+    // welcome email: how long the page had been open, whether anything was typed or tapped, a code worked out
+    // from the email address and the day, and whether the browser says it is being driven by a program.
+    var born = Date.now(), touched = 0;
+    ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { if (e.isTrusted && touched < 99) touched++; }, { passive: true, capture: true });
+    });
     function send(fields) {
       if (!live) return Promise.resolve(false);
+      fields.t = String(Date.now() - born);
+      fields.h = String(touched);
+      fields.k = proof(fields.email, Math.floor(Date.now() / 86400000));
+      if (navigator.webdriver) fields.w = '1';
       var body = new URLSearchParams(fields);
       return fetch(endpoint, { method: 'POST', mode: 'no-cors', body: body }).then(function () { return true; });
     }
@@ -1865,5 +1885,5 @@
     go();
   }
 
-  return { makeCtx: makeCtx, render: render, parse: parse, mount: mount, start: start, planEvening: planEvening, slugify: slugify, liveAreas: liveAreas, liveOccasions: liveOccasions, liveFeatures: liveFeatures, listParts: listParts };
+  return { makeCtx: makeCtx, render: render, parse: parse, mount: mount, start: start, planEvening: planEvening, slugify: slugify, liveAreas: liveAreas, liveOccasions: liveOccasions, liveFeatures: liveFeatures, listParts: listParts, proof: proof };
 });

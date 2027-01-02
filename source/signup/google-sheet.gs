@@ -22,6 +22,12 @@
    mobile, postcode. Someone who signs up twice gets one row and one email. A postcode added after signing up
    goes onto the same row. Google limits how many emails it will send in a day.
 
+   SIGN-UPS THAT LOOK AUTOMATED
+   Programs fill in forms like this one with other people's addresses. A sign-up that does not look like a person
+   using the site gets no welcome email and no notice to you: it goes on a separate tab, "Held", with the reason.
+   Look through that tab now and then. To accept one, copy its row onto the Sign-ups tab. To switch the checks
+   off, set checkForBots below to false.
+
    FOUNDING PLACES
    There is no limit on founding members (foundingLimit below is 0). To cap them later, set it to a number,
    say 500: the first 500 rows marked "Founding member" keep the offer, and anyone after that is kept as
@@ -48,6 +54,9 @@ var SETTINGS = {
   pictures: 'https://thewondergroup.github.io/wonderlist/mail/',
   showLists: true,
   sheetName: 'Sign-ups',
+  // Sign-ups that look automated are kept on this tab, with no emails sent. false switches the checks off.
+  checkForBots: true,
+  heldSheetName: 'Held',
   foundingLimit: 0,
 
   founding: {
@@ -121,6 +130,9 @@ function doPost(e) {
   if (phone.replace(/\D/g, '').length < 7) phone = '';
   var postcode = clean(p.postcode).toUpperCase().replace(/[^A-Z0-9 ]/g, '').slice(0, 10);
   var book = SpreadsheetApp.getActiveSpreadsheet();
+  // Looks automated: kept on the Held tab, and nobody is emailed.
+  var why = SETTINGS.checkForBots ? automated(p, email, name) : '';
+  if (why) { hold(book, why, name, email, type, p, phone); return ContentService.createTextOutput('ok'); }
   var sheet = book.getSheetByName(SETTINGS.sheetName) || book.insertSheet(SETTINGS.sheetName);
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -169,6 +181,46 @@ function doPost(e) {
   return ContentService.createTextOutput('ok');
 }
 
+// Why a sign-up looks automated, or '' when it looks like a person using the site. The website's form sends
+// four things with each sign-up: a code worked out from the email address and the day (k), how long the page had
+// been open (t), how many keys or taps there had been (h), and whether the browser said a program was driving it (w).
+function automated(p, email, name) {
+  var day = Math.floor(Date.now() / 86400000);
+  var k = String(p.k || '');
+  if (!k || (k !== proof(email, day) && k !== proof(email, day - 1) && k !== proof(email, day + 1))) return 'Did not come from the form on the site';
+  if (p.w) return 'The browser was being driven by a program';
+  if (!(Number(p.t) >= 3000)) return 'Sent within moments of the page opening';
+  if (!(Number(p.h) >= 1)) return 'Nothing was typed or tapped';
+  var at = email.lastIndexOf('@'), box = email.slice(0, at), host = email.slice(at + 1);
+  if ((host === 'gmail.com' || host === 'googlemail.com') && box.split('.').length > 3) return 'Gmail address scattered with dots';
+  var letters = name.toLowerCase().replace(/[^a-z]/g, '');
+  if (name && name.indexOf(' ') === -1 && letters.length >= 4 && (/[^aeiouy]{5}/.test(letters) || !/[aeiouy]/.test(letters) || /q(?!u)/.test(letters))) return 'First name is a jumble of letters';
+  return '';
+}
+// The same sum as proof() in the website's source/src/site.js. Keep the two identical.
+function proof(email, day) {
+  var text = String(email || '').trim().toLowerCase() + '|wl|' + day, h = 5381;
+  for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function hold(book, why, name, email, type, p, phone) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var sheet = book.getSheetByName(SETTINGS.heldSheetName) || book.insertSheet(SETTINGS.heldSheetName);
+    if (sheet.getLastRow() === 0) sheet.appendRow(['Date', 'First name', 'Email', 'Type', 'Source', 'Page', 'Why it was held', 'Mobile']);
+    // Kept to a size that stays easy to read: the newest 2,000.
+    if (sheet.getLastRow() > 2000) sheet.deleteRows(2, 200);
+    sheet.appendRow([new Date(), safe(name), safe(email), type === 'founding' ? 'Founding member' : 'News', safe(p.source), safe(p.page), why, asText(phone)]);
+  } finally {
+    lock.releaseLock();
+  }
+}
+function heldCount() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SETTINGS.heldSheetName);
+  return sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
+}
+
 // A short email to you about a new sign-up. It is skipped when the day's email allowance is running low, and
 // nothing that goes wrong here can stop the sign-up itself being saved.
 function notify(name, email, phone, label, page, source, total, sheetUrl) {
@@ -184,6 +236,7 @@ function notify(name, email, phone, label, page, source, total, sheetUrl) {
       'Came from: ' + (clean(source) || '(not known)'),
       '',
       'That makes ' + total + ' on the list.',
+      'Held for checking (look automated): ' + heldCount() + '. They are on the Held tab.',
       'The sheet: ' + sheetUrl
     ];
     GmailApp.sendEmail(SETTINGS.notifyTo, 'New sign-up: ' + (name || email) + ' (' + total + ' on the list)', lines.join('\n'), { name: SETTINGS.fromName });

@@ -62,6 +62,8 @@ The tab icon is the W mark on black. The files are in `source/assets/icons/` and
 
 The sheet script can also email you each time someone new signs up: set `notifyTo` near the top of `source/signup/google-sheet.gs` (it is left empty in this public repository).
 
+Sign-ups that look automated get no emails and go on a "Held" tab in the sheet, with the reason. The form sends four signs with each sign-up (`t` how long the page had been open, `h` keys and taps, `k` a code from the email and the day, `w` a browser driven by a program), and the script checks them, plus Gmail addresses scattered with dots and first names that are a jumble of letters. `proof()` in `source/src/site.js` and in the script must stay identical. The site must be live with this form before a script that checks is deployed, or real sign-ups are held. `checkForBots: false` in the script switches the checks off.
+
 Sign-ups are posted to the address in `signup.endpoint` in `site.json`. Until that is set, the form sends nothing and says so. `source/signup/google-sheet.gs` is a ready-made receiver that writes each sign-up to a Google Sheet, with the steps at the top of the file. Any service that accepts a posted form (email, name, type, source, page) works too. The form cannot see the receiver's reply, so test a sign-up yourself after connecting it.
 
 Set `signup.privacyUrl` to the privacy notice and a link to it appears under the form.
