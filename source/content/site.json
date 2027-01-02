@@ -144,7 +144,7 @@
       },
       {
         "q": "What does a founding member get?",
-        "a": "All the restaurant news, the hidden gems, and perks and discounts, by email. Then first access to the new Wonder List app and the chance to win prizes. We will confirm the details by email before launch."
+        "a": "All the restaurant news, the hidden gems, and perks and discounts, by email. Then first access to the new Wonder List app and a chance to win something wonderful every month. We will confirm the details by email before launch."
       },
       {
         "q": "What is the Gold Card?",
@@ -171,7 +171,7 @@
       "dining-room.jpg"
     ],
     "stripTitle": "Places of quality and style",
-    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Join free for all the restaurant news, hidden gems and perks, first access to the app and the chance to win prizes.",
+    "summary": "The Wonder List is the new platform for the best places to eat, drink and stay. Join free for all the restaurant news, hidden gems and perks, first access to the app and a chance to win something wonderful every month.",
     "headline": [
       "Restaurant news.",
       "Hidden gems. Perks.",
@@ -258,16 +258,16 @@
       {
         "title": "",
         "items": [
+          "A monthly chance to win",
           "All the restaurant news",
-          "The hidden gems",
-          "Perks and discounts"
+          "The hidden gems"
         ]
       },
       {
         "title": "",
         "items": [
-          "First access to the app",
-          "The chance to win prizes"
+          "Perks and discounts",
+          "First access to the app"
         ]
       }
     ],
@@ -299,16 +299,17 @@
     ],
     "foot": "Part of The Wonder Group",
     "promise": {
-      "head": "Be the first to know.",
-      "text": "The openings, the hidden gems and the perks, sent to members before anyone else hears."
+      "head": "Win something wonderful every month.",
+      "text": "Michelin-starred dinners, trips to Paris and more. Join free for your chance to win, and get the openings, hidden gems and perks first."
     },
     "see": "See the list",
     "watch": "Watch on Instagram",
     "member": "You are on the list. Welcome.",
     "freeNote": "No card details, no charges.",
+    "formHead": "Join free for your chance to win",
     "lead": "DhFlIA5pOoF",
     "title": "The Wonder List | London restaurant news, hidden gems and perks",
-    "description": "The Wonder List is a members’ club for the best places to eat, drink and stay in London. Join free for restaurant news, new openings, hidden gems and members’ perks, sent to you first.",
+    "description": "Join The Wonder List free for a chance to win something wonderful every month, plus London restaurant news, new openings, hidden gems and members’ perks.",
     "latestTitle": "The latest lists",
     "listsAll": "All the lists",
     "listsTitle": "The lists",
@@ -320,8 +321,12 @@
         "a": "A members’ club and guide to the best places to eat, drink and stay in London, with every place chosen by our editors. It starts with the email and the lists on this site. The app follows."
       },
       {
+        "q": "What can I win?",
+        "a": "Every month we give away something wonderful to a member, such as a Michelin-starred dinner or a trip to Paris. Join free and you have a chance to win."
+      },
+      {
         "q": "What do members get?",
-        "a": "The latest restaurant news, new openings and hidden gems by email, perks and discounts at restaurants, bars and hotels, first access to the Wonder List app, and the chance to win prizes."
+        "a": "A chance to win something wonderful every month, the latest restaurant news, new openings and hidden gems by email, perks and discounts at restaurants, bars and hotels, and first access to the Wonder List app."
       },
       {
         "q": "Does it cost anything?",

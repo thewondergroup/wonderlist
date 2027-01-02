@@ -60,7 +60,7 @@ var SETTINGS = {
       ['All the restaurant news', 'New openings, hidden gems and the places worth knowing about, in your inbox as we find them.'],
       ['Perks and discounts', 'At restaurants, bars and hotels, for people on the list.'],
       ['First access to the app', 'When the new Wonder List app opens, your invitation arrives before everyone else\u2019s.'],
-      ['The chance to win prizes', 'Founding members could win prizes. More on that soon.']
+      ['A chance to win every month', 'Every month we give away something wonderful to a member, from Michelin-starred dinners to trips to Paris.']
     ],
     closing: 'See you inside.'
   },

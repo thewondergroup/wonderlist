@@ -986,7 +986,7 @@
       // many already follow on Instagram (the figure comes with the posts; no figure, no line).
       '<div class="mz-cell mz-text mz-pitch"><h2 class="mz-pitch-h">' + esc(g.promise.head) + '</h2><p>' + esc(g.promise.text) + '</p>' +
         (fans && g.proof ? '<p class="mz-note mz-proof">' + instaIcon + '<span>' + esc(g.proof.replace('{n}', fans)) + '</span></p>' : '') + '</div>',
-      '<div class="mz-cell mz-text mz-quick-tile"><h2 class="mz-quick-h">' + esc(f.eyebrow) + '</h2>' + quick(false) + '</div>',
+      '<div class="mz-cell mz-text mz-quick-tile"><h2 class="mz-quick-h">' + esc(g.formHead || f.eyebrow) + '</h2>' + quick(false) + '</div>',
       big(), pic(), pic(),
       text(w[0]), pic(),
       text(g.about, 'mz-small'), pic(), pic(), text(w[1]),
