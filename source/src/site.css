@@ -1752,3 +1752,11 @@ a.mz-text:hover p { color: var(--gold); }
   .mz-quick .mz-btn { min-height: 50px; }
 }
 @media (prefers-reduced-motion: reduce) { .mz-quick input, .mz-quick input::placeholder, .mz-quick .mz-btn { transition: none; } }
+
+/* ---------- The sign-up button's longer label ----------
+   "Join The Wonder List" is a third longer than the label before it. On the sign-up forms it stays on one line,
+   with its letters a touch closer together where the tile is narrow. The two small buttons that have no room
+   for it (the "app is coming soon" tile and the bar across a list page) use the short label, grid.joinShort. */
+.mz-quick .mz-btn { padding: 0 4px; white-space: nowrap; }
+@media (min-width: 1101px) and (max-width: 1320px) { .mz-live .mz-quick-tile .mz-btn { letter-spacing: 0.09em; } }
+@media (max-width: 340px) { .mz-live .mz-quick .mz-btn, .mz .jn-bar .btn { letter-spacing: 0.08em; } }

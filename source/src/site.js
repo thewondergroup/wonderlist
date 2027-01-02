@@ -877,7 +877,7 @@
   function listTop(ctx, data) {
     var s = data.site;
     return '<header class="ls-top"><a class="ls-home" href="' + ctx.link('grid') + '" aria-label="' + esc(s.name) + ', front page">' + logo() +
-      '<span class="wordmark">' + esc(s.name) + '</span></a><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(s.grid.join) + '</button></header>';
+      '<span class="wordmark">' + esc(s.name) + '</span></a><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(s.grid.joinShort || s.grid.join) + '</button></header>';
   }
   function listFoot(ctx, data) {
     var s = data.site;
@@ -999,7 +999,7 @@
       pic(), text(w[5]),
       '<a class="mz-cell mz-text" href="mailto:' + esc(s.email) + '"><p>Contact</p></a>',
       '<div class="mz-cell mz-text mz-agency">' + logo() + '<p>The Wonder Agency</p><p class="mz-note"><em>Digital Agency</em></p><a class="mz-btn mz-btn-line" href="https://www.thewonderagency.co">Visit</a></div>',
-      '<div class="mz-cell mz-text"><p>' + esc(g.soon) + '</p><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(g.join) + '</button><p class="mz-note">' + esc(g.free) + '</p></div>',
+      '<div class="mz-cell mz-text"><p>' + esc(g.soon) + '</p><button type="button" class="mz-btn mz-btn-solid" data-join-jump>' + esc(g.joinShort || g.join) + '</button><p class="mz-note">' + esc(g.free) + '</p></div>',
       '<a class="mz-cell mz-text mz-icon" href="' + insta + '" aria-label="The Wonder List on Instagram">' + instaIcon + '</a>'
     ];
     // Under the tiles, in plain text: the newest lists with their opening lines, and the usual questions. This is
